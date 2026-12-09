@@ -117,6 +117,10 @@ export async function syncNotes(): Promise<Note[]> {
   return merged;
 }
 
+export function cachedNote(id: string): Note | undefined {
+  return cachedNotes().find((n) => n.id === id);
+}
+
 export async function fetchNote(id: string): Promise<Note | undefined> {
   const cached = cachedNotes().find((n) => n.id === id);
   if (pending().includes(id)) return cached;

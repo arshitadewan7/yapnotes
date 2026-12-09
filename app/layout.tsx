@@ -3,9 +3,10 @@ import "@fontsource/gaegu/400.css";
 import "@fontsource/gaegu/700.css";
 import "@fontsource/patrick-hand/400.css";
 import "@fontsource/patrick-hand-sc/400.css";
-import "@fontsource/nunito/500.css";
-import "@fontsource/nunito/700.css";
-import "@fontsource/nunito/800.css";
+import "@fontsource/figtree/400.css";
+import "@fontsource/figtree/500.css";
+import "@fontsource/figtree/600.css";
+import "@fontsource/figtree/700.css";
 import "./globals.css";
 import AuthGate from "@/components/AuthGate";
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf7f4",
+  themeColor: "#edeff4",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

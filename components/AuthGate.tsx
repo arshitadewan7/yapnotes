@@ -21,6 +21,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Local design preview only (never set in production): skip sign-in.
+  if (process.env.NEXT_PUBLIC_DEMO === "1" && !session) {
+    const demo = { user: { email: "arshita@example.com", user_metadata: { full_name: "Arshita Dewan" } } } as unknown as Session;
+    return <SessionCtx.Provider value={demo}>{children}</SessionCtx.Provider>;
+  }
   if (!checked) return null;
   if (!session) return <SignIn />;
   return <SessionCtx.Provider value={session}>{children}</SessionCtx.Provider>;
@@ -53,19 +58,30 @@ function SignIn() {
 
   return (
     <main className="home signin">
-      <h1 className="logo">
-        yapnotes<span className="logo-dot">.</span>
-      </h1>
-      <p className="tagline">say it out loud. get pretty notes. actually remember it.</p>
-      <div className="signin-form">
-        <h2>hey, sign in</h2>
-        <p className="signin-why">so your notes are backed up and follow you to any device.</p>
-        <button className="google" onClick={google} disabled={busy}>
+      <div className="signin-sheet grid-paper">
+        <span className="tape" />
+        <span className="tape second" />
+        <h1>
+          yapnotes<i>.</i>
+        </h1>
+        <ul className="signin-lines">
+          <li>
+            <span>1</span>explain it out loud
+          </li>
+          <li>
+            <span>2</span>get pages that look handwritten
+          </li>
+          <li>
+            <span>3</span>recite until it sticks
+          </li>
+        </ul>
+        <button className="btn google" onClick={google} disabled={busy}>
           <GoogleLogo />
-          {busy ? "opening Google…" : "Continue with Google"}
+          {busy ? "Opening Google…" : "Continue with Google"}
         </button>
         {err && <p className="error">{err}</p>}
       </div>
+      <p className="signin-note">Your notes are saved to your account, so they&apos;re safe and on every device.</p>
     </main>
   );
 }

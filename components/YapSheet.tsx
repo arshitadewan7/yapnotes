@@ -1,27 +1,42 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { transcribe } from "@/lib/api";
 import { useRecorder } from "@/lib/useRecorder";
 
 type Mode = "new" | "add" | "recite";
 
-const COPY: Record<Mode, { title: string; hint: string; busy: string }> = {
-  new: {
-    title: "teach it back",
-    hint: "explain what you just learned, like you're teaching a friend. messy is fine.",
-    busy: "making it pretty",
-  },
-  add: {
-    title: "add more",
-    hint: "say the next bit, or correct something. it'll slot into the note.",
-    busy: "updating your note",
-  },
-  recite: {
-    title: "recite from memory",
-    hint: "no peeking. say everything you remember about this topic.",
-    busy: "checking what you remembered",
-  },
+// Nudges that rotate while you talk, so the explanation covers what matters.
+const PROMPTS: Record<Mode, string[]> = {
+  new: [
+    "start with <b>what it is</b>",
+    "now say <b>why it matters</b>",
+    "give an <b>example</b>",
+    "how is it <b>different</b> from something similar?",
+    "what's the bit people <b>get wrong</b>?",
+    "sum it up in <b>one line</b>",
+  ],
+  add: [
+    "what's the <b>new bit</b>?",
+    "anything you'd <b>correct</b>?",
+    "give an <b>example</b>",
+    "how does it <b>connect</b> to what's there?",
+  ],
+  recite: [
+    "start with the <b>big idea</b>",
+    "walk through the <b>steps</b>",
+    "say the <b>key terms</b> and what they mean",
+    "any <b>comparisons</b>?",
+    "not sure? <b>guess</b>, it still helps",
+  ],
 };
+
+const BUSY: Record<Mode, string> = {
+  new: "writing up your page",
+  add: "adding it to your page",
+  recite: "marking your recital",
+};
+
+const BARS = 32;
 
 function mmss(s: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -36,134 +51,165 @@ export default function YapSheet({
   mode: Mode;
   topic?: string;
   onClose: () => void;
-  // Called with what you said; should do the AI step and resolve when finished.
+  // Called with what you said; does the AI step and resolves when finished.
   onTranscript: (text: string) => Promise<void>;
 }) {
   const rec = useRecorder();
   const [hint, setHint] = useState(topic || "");
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
-  const [stage, setStage] = useState<"idle" | "listening" | "busy">("idle");
-  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const copy = COPY[mode];
+  const [bars, setBars] = useState<number[]>(() => Array(BARS).fill(0));
+  const [promptIdx, setPromptIdx] = useState(0);
+
+  // Waveform: keep the last few mic levels.
+  useEffect(() => {
+    if (!rec.recording) return;
+    setBars((b) => [...b.slice(1), rec.level]);
+  }, [rec.level, rec.recording]);
+
+  // Rotate the nudge every 8 seconds while recording.
+  useEffect(() => {
+    if (!rec.recording) return;
+    const t = setInterval(() => setPromptIdx((i) => (i + 1) % PROMPTS[mode].length), 8000);
+    return () => clearInterval(t);
+  }, [rec.recording, mode]);
 
   async function finish(text: string) {
     if (!text.trim()) {
-      setError("I didn't catch anything. Try again a bit closer to the mic?");
-      setStage("idle");
+      setError("Nothing came through. Try again a little closer to the mic.");
+      setBusy(null);
       return;
     }
-    setStatus(copy.busy);
+    setBusy(BUSY[mode]);
     try {
       await onTranscript(text);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
-      setStage("idle");
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setBusy(null);
     }
   }
 
   async function toggle() {
     setError("");
     if (!rec.recording) {
+      setPromptIdx(0);
       await rec.start();
-      setStage("listening");
       return;
     }
     const blob = await rec.stop();
-    setStage("busy");
+    setBars(Array(BARS).fill(0));
     if (!blob) return finish("");
+    setBusy("listening back");
     try {
-      setStatus("listening back");
-      const text = await transcribe(blob, hint);
-      await finish(text);
+      await finish(await transcribe(blob, hint));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't transcribe that");
-      setStage("idle");
+      setError(e instanceof Error ? e.message : "Couldn't turn that into text. Try again.");
+      setBusy(null);
     }
   }
 
-  const scale = 1 + rec.level * 0.35;
+  const title =
+    mode === "new" ? (
+      "teach it back"
+    ) : mode === "add" ? (
+      <>
+        add to <span className="sheet-topic">{topic}</span>
+      </>
+    ) : (
+      <>
+        recite <span className="sheet-topic">{topic}</span>
+      </>
+    );
+
+  const sub =
+    mode === "new"
+      ? "Explain what you just learned like you're teaching a friend. Messy is fine, the notes come out tidy."
+      : mode === "add"
+        ? "Say the next part, or correct something. It slots into the right place on your page."
+        : "No peeking. Say everything you remember, and you'll see what you missed.";
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true">
+    <div className="sheet" role="dialog" aria-modal="true" aria-label="Record">
       <div className="sheet-top">
-        <button className="ghost" onClick={onClose} disabled={stage === "busy"}>
-          cancel
+        <button className="btn-text" onClick={onClose} disabled={!!busy || rec.recording}>
+          Cancel
         </button>
+        {!busy && !rec.recording && !typing && (
+          <button className="btn-text" onClick={() => setTyping(true)}>
+            Type instead
+          </button>
+        )}
       </div>
 
       <div className="sheet-body">
-        <h2 className="sheet-title">{copy.title}</h2>
-        {topic && mode !== "new" && <p className="sheet-topic">{topic}</p>}
-        <p className="sheet-hint">{copy.hint}</p>
+        <h2 className="sheet-title">{title}</h2>
+        <p className="sheet-hint">{sub}</p>
 
-        {mode === "new" && stage === "idle" && (
-          <input
-            className="topic-input"
-            placeholder="topic (optional, helps with tricky words)"
-            value={hint}
-            onChange={(e) => setHint(e.target.value)}
-          />
-        )}
-
-        {stage === "busy" ? (
-          <div className="busy">
-            <div className="dots">
-              <span />
-              <span />
-              <span />
-            </div>
-            <p>{status}…</p>
+        {busy ? (
+          <div className="busy" aria-live="polite">
+            <svg className="scribble" viewBox="0 0 140 46" fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round">
+              <path d="M4 30c10-18 18-18 20 0s10 18 18-2 14-20 18 0 12 16 18-4 12-16 16 2 10 14 16-2 10-14 14 2 8 8 12 2" />
+            </svg>
+            <p style={{ margin: 0 }}>{busy}…</p>
           </div>
         ) : typing ? (
           <div className="typed">
             <textarea
               autoFocus
-              placeholder="type it out instead…"
+              aria-label="Type your explanation"
+              placeholder="type it like you'd say it…"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
             />
-            <button
-              className="primary"
-              onClick={() => {
-                setStage("busy");
-                finish(typed);
-              }}
-            >
-              done
+            <button className="btn btn-ink" onClick={() => finish(typed)} disabled={!typed.trim()}>
+              {mode === "recite" ? "Mark my recital" : "Make my page"}
             </button>
           </div>
         ) : (
           <>
-            <button
-              className={`mic ${rec.recording ? "on" : ""}`}
-              onClick={toggle}
-              aria-label={rec.recording ? "Stop recording" : "Start recording"}
-            >
-              <span className="mic-ring" style={{ transform: `scale(${scale})` }} />
-              <span className="mic-core">{rec.recording ? <span className="stop" /> : <MicIcon />}</span>
-            </button>
-            <p className="mic-label">{rec.recording ? `${mmss(rec.seconds)} · tap to finish` : "tap to start yapping"}</p>
-            {!rec.recording && (
-              <button className="link" onClick={() => setTyping(true)}>
-                or type it
-              </button>
+            {mode === "new" && !rec.recording && (
+              <div>
+                <label className="topic-label" htmlFor="topic">
+                  Topic <span style={{ color: "var(--pencil)", fontWeight: 500 }}>(optional, helps with tricky words)</span>
+                </label>
+                <input
+                  id="topic"
+                  className="topic-input"
+                  placeholder="e.g. actin polymerisation"
+                  value={hint}
+                  onChange={(e) => setHint(e.target.value)}
+                />
+              </div>
             )}
+            <div className="stage">
+              <div className={`wave ${rec.recording ? "" : "idle"}`} aria-hidden="true">
+                {bars.map((v, i) => (
+                  <span key={i} style={{ height: `${6 + v * 64}px` }} />
+                ))}
+              </div>
+              <p className="timer">{rec.recording ? mmss(rec.seconds) : ""}</p>
+              <button
+                className={`rec-btn ${rec.recording ? "on" : ""}`}
+                onClick={toggle}
+                aria-label={rec.recording ? "Stop and make my page" : "Start recording"}
+              >
+                <i />
+              </button>
+              <p
+                key={rec.recording ? promptIdx : "idle"}
+                className="prompt"
+                dangerouslySetInnerHTML={{
+                  __html: rec.recording ? PROMPTS[mode][promptIdx] : "tap the red button and <b>start talking</b>",
+                }}
+              />
+            </div>
           </>
         )}
 
         {(error || rec.error) && <p className="error">{error || rec.error}</p>}
       </div>
     </div>
-  );
-}
-
-function MicIcon() {
-  return (
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <rect x="9" y="3" width="6" height="12" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-    </svg>
   );
 }

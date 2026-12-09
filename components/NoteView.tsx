@@ -94,10 +94,16 @@ function BlockView({ block, n }: { block: Block; n: number }) {
   }
 }
 
-export default function NoteView({ note }: { note: Pick<Note, "title" | "blocks" | "theme" | "emoji"> }) {
+export default function NoteView({ note }: { note: Pick<Note, "title" | "blocks" | "theme" | "emoji" | "lastRecite"> }) {
   let section = 0;
   return (
     <article className={`paper theme-${note.theme}`}>
+      <span className="tape" />
+      {note.lastRecite && (
+        <span className="grade" aria-label={`Last recall ${note.lastRecite.score}%`}>
+          {note.lastRecite.score}
+        </span>
+      )}
       <h1 className="n-title">{note.title}</h1>
       {note.blocks.map((b, i) => {
         if (b.type === "section") section += 1;

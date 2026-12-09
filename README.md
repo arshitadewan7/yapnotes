@@ -10,7 +10,8 @@ A phone-first study app: explain what you're learning out loud, and it turns you
 2. **notes**: it's transcribed (OpenAI) and organised by Claude into a note with highlighted headings, arrows, ↳ sub-points, compare columns, flow chips and formulas, keeping your own wording.
 3. **gaps + quiz**: a "you might've missed" sticky note and flip cards to test yourself.
 4. **add more**: record again on a note and the new bits get merged in.
-5. **recite it**: say everything you remember with no peeking, and get a recall score plus what you forgot.
+5. **recite it**: say everything you remember with no peeking, and get your page marked in red pen: what you remembered, left out and mixed up.
+6. **up next**: the home screen shows which page to recite today. The better you did last time, the longer until it's due again (1, 2, 4 or 7 days).
 
 Four themes: blush, sky, sage, lilac.
 

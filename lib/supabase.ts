@@ -11,5 +11,10 @@ let browser: SupabaseClient | null = null;
 export function supabase() {
   return (browser ??= createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, storageKey: "yapnotes.auth" },
+    // Give up after 10s so a bad connection never freezes the app; the cached copy shows instead.
+    global: {
+      fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+        fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
+    },
   }));
 }

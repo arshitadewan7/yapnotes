@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
+    "@fontsource/figtree": "^5.3.1",
     "@fontsource/gaegu": "^5.3.1",
-    "@fontsource/nunito": "^5.3.1",
     "@fontsource/patrick-hand": "^5.3.1",
     "@fontsource/patrick-hand-sc": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
