@@ -23,7 +23,7 @@ Four themes: blush, sky, sage, lilac.
    - `OPENAI_API_KEY`: for transcription
    - `ANTHROPIC_API_KEY`: for making the notes
    - `ALLOWED_EMAIL`: your email; only this account can use the AI (so nobody else spends your credit)
-3. Deploy, open the URL on your phone and make your account with that email. Tap the confirm link in the email, then sign in.
+3. Set up Google sign-in (once, see below), deploy, open the URL on your phone and tap **Continue with Google**.
 4. Add it to your home screen (iPhone: Share → Add to Home Screen) so it opens like an app.
 
 ## Run it locally
@@ -46,9 +46,18 @@ Next.js 16 · Claude (`claude-sonnet-5-5`) for notes and grading · OpenAI `gpt-
 - link a note to the YouTube video or ChatGPT chat you learned from
 - export a note as an image to share
 
+## Google sign-in setup (one time)
+
+1. **Google Cloud Console** → APIs & Services → Credentials → Create credentials → OAuth client ID → *Web application*.
+   - Authorised redirect URI: `https://aixvnxxhzjlgwxjosquj.supabase.co/auth/v1/callback`
+   - (If asked, set up the OAuth consent screen first: External, app name "yapnotes", your email.)
+2. **Supabase dashboard** → Authentication → Sign In / Providers → **Google** → turn on, paste the Client ID and Client Secret, save.
+3. **Supabase dashboard** → Authentication → URL Configuration:
+   - Site URL: your Vercel URL (e.g. `https://yapnotes.vercel.app`)
+   - Redirect URLs: add your Vercel URL and `http://localhost:3000`
+
 ## Supabase notes
 
 - Table `public.notes`, one row per note, with row-level security so each account only ever sees its own notes.
-- In the Supabase dashboard → Authentication → URL Configuration, set the **Site URL** to your Vercel URL so the confirm-email link lands back on the app.
-- Once your account exists, you can switch off "Allow new users to sign up" (Authentication → Sign In / Providers) so nobody else can make an account.
+- The AI features only work for the Google account in `ALLOWED_EMAIL`, so nobody else can spend your credit even if they sign in.
 - Free Supabase projects pause after about a week of no use. Your notes are **not** deleted when that happens; open the dashboard and hit "Restore", and the app keeps showing your cached notes meanwhile.

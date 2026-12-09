@@ -788,3 +788,21 @@ textarea {
 .sync-offline {
   color: #b7791f !important;
 }
+
+.signin-why {
+  margin: -4px 0 6px;
+  color: var(--muted);
+}
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 15px 22px;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: 0 4px 14px rgba(80, 50, 60, 0.06);
+}

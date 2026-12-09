@@ -27,35 +27,28 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 }
 
 function SignIn() {
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  // If Google sends you back with an error, show it.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search + window.location.hash.replace(/^#/, "&"));
+    const e = params.get("error_description");
+    if (e) setErr(e.replace(/\+/g, " "));
+  }, []);
+
+  async function google() {
     setBusy(true);
     setErr("");
-    setMsg("");
-    const auth = supabase().auth;
-    if (mode === "in") {
-      const { error } = await auth.signInWithPassword({ email, password });
-      if (error) setErr(error.message === "Email not confirmed" ? "Confirm your email first (check your inbox), then sign in." : error.message);
-    } else {
-      const { data, error } = await auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: window.location.origin },
-      });
-      if (error) setErr(error.message);
-      else if (!data.session) {
-        setMsg("Check your email and tap the confirm link. Then come back here and sign in.");
-        setMode("in");
-      }
+    const { error } = await supabase().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
+    });
+    if (error) {
+      setErr(error.message);
+      setBusy(false);
     }
-    setBusy(false);
+    // on success the page goes to Google, then comes back signed in
   }
 
   return (
@@ -64,27 +57,26 @@ function SignIn() {
         yapnotes<span className="logo-dot">.</span>
       </h1>
       <p className="tagline">say it out loud. get pretty notes. actually remember it.</p>
-      <form onSubmit={submit} className="signin-form">
-        <h2>{mode === "in" ? "sign in" : "make your account"}</h2>
-        <input type="email" required autoComplete="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input
-          type="password"
-          required
-          minLength={6}
-          autoComplete={mode === "in" ? "current-password" : "new-password"}
-          placeholder="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button className="primary" disabled={busy}>
-          {busy ? "…" : mode === "in" ? "sign in" : "sign up"}
+      <div className="signin-form">
+        <h2>hey, sign in</h2>
+        <p className="signin-why">so your notes are backed up and follow you to any device.</p>
+        <button className="google" onClick={google} disabled={busy}>
+          <GoogleLogo />
+          {busy ? "opening Google…" : "Continue with Google"}
         </button>
-        {msg && <p className="ok">{msg}</p>}
         {err && <p className="error">{err}</p>}
-        <button type="button" className="link" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-          {mode === "in" ? "first time? make an account" : "already have one? sign in"}
-        </button>
-      </form>
+      </div>
     </main>
+  );
+}
+
+function GoogleLogo() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
   );
 }
