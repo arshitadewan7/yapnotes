@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import YapSheet from "@/components/YapSheet";
 import { makeNote } from "@/lib/api";
+import { useSession } from "@/components/AuthGate";
 import { SAMPLE } from "@/lib/sample";
-import { createNote, getPasscode, loadNotes, setPasscode } from "@/lib/store";
+import { cachedNotes, clearDeviceCache, createNote, exportNotes, hasUnsynced, syncNotes } from "@/lib/store";
+import { supabase } from "@/lib/supabase";
 import type { Note } from "@/lib/types";
 
 function ago(t: number) {
@@ -22,13 +24,19 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [yapping, setYapping] = useState(false);
   const [settings, setSettings] = useState(false);
-  const [code, setCode] = useState("");
+  const [sync, setSync] = useState<"syncing" | "ok" | "offline">("syncing");
+  const session = useSession();
   const [q, setQ] = useState("");
 
   useEffect(() => {
-    setNotes(loadNotes());
-    setCode(getPasscode());
+    setNotes(cachedNotes());
     setReady(true);
+    syncNotes()
+      .then((n) => {
+        setNotes(n);
+        setSync(hasUnsynced() ? "offline" : "ok");
+      })
+      .catch(() => setSync("offline"));
   }, []);
 
   const shown = q
@@ -64,7 +72,7 @@ export default function Home() {
             className="link"
             onClick={() => {
               const { transcript, ...draft } = SAMPLE;
-              router.push(`/note/${createNote(draft, transcript).id}`);
+              createNote(draft, transcript).then((n) => router.push(`/note/${n.id}`));
             }}
           >
             see an example note →
@@ -101,7 +109,7 @@ export default function Home() {
           onClose={() => setYapping(false)}
           onTranscript={async (text) => {
             const draft = await makeNote(text);
-            const note = createNote(draft, text);
+            const note = await createNote(draft, text);
             router.push(`/note/${note.id}`);
           }}
         />
@@ -110,17 +118,27 @@ export default function Home() {
       {settings && (
         <div className="modal" onClick={() => setSettings(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3>passcode</h3>
-            <p>the one you set as APP_PASSCODE when deploying. it stops anyone else using your AI credit.</p>
-            <input type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="passcode" />
+            <h3>account</h3>
+            <p>signed in as {session?.user.email}</p>
+            <p className={`sync sync-${sync}`}>
+              {sync === "ok"
+                ? "✓ all notes backed up"
+                : sync === "syncing"
+                  ? "syncing…"
+                  : "some notes are only on this device for now. they'll back up next time you're online."}
+            </p>
+            <button className="secondary" onClick={exportNotes}>
+              download a backup (.json)
+            </button>
             <button
-              className="primary"
-              onClick={() => {
-                setPasscode(code);
-                setSettings(false);
+              className="secondary"
+              onClick={async () => {
+                if (hasUnsynced() && !confirm("Some notes haven't backed up yet and would be lost if you sign out now. Sign out anyway?")) return;
+                await supabase().auth.signOut();
+                clearDeviceCache();
               }}
             >
-              save
+              sign out
             </button>
           </div>
         </div>

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { buildNote } from "@/lib/ai";
-import { checkPasscode, errorResponse } from "@/lib/auth";
+import { errorResponse, requireUser } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(req: Request) {
-  const denied = checkPasscode(req);
+  const denied = await requireUser(req);
   if (denied) return denied;
   try {
     const { transcript, existing } = await req.json();

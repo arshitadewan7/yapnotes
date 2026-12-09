@@ -1,12 +1,12 @@
 import OpenAI from "openai";
 import { NextResponse } from "next/server";
-import { checkPasscode, errorResponse } from "@/lib/auth";
+import { errorResponse, requireUser } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const denied = checkPasscode(req);
+  const denied = await requireUser(req);
   if (denied) return denied;
   try {
     const form = await req.formData();

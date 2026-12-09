@@ -752,3 +752,39 @@ textarea {
 .paper.theme-sage {
   font-size: 21px;
 }
+
+/* ---------- sign in + sync ---------- */
+.signin {
+  padding-top: calc(70px + env(safe-area-inset-top));
+}
+.signin-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 30px;
+}
+.signin-form h2 {
+  font-family: var(--hand);
+  font-size: 30px;
+  margin: 0;
+}
+.signin-form input {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px;
+  outline: none;
+  font-size: 16px;
+}
+.ok {
+  color: #3f7a4c;
+  margin: 0;
+}
+.sync {
+  font-weight: 700;
+}
+.sync-ok {
+  color: #3f7a4c !important;
+}
+.sync-offline {
+  color: #b7791f !important;
+}

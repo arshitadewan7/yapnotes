@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import NoteView from "@/components/NoteView";
 import YapSheet from "@/components/YapSheet";
 import { grade, makeNote } from "@/lib/api";
-import { deleteNote, getNote, saveNote } from "@/lib/store";
+import { deleteNote, fetchNote, saveNote } from "@/lib/store";
 import type { Note, ReciteResult, Theme } from "@/lib/types";
 
 const THEMES: Theme[] = ["blush", "sky", "sage", "lilac"];
@@ -21,14 +21,15 @@ export default function NotePage() {
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    const n = getNote(id);
-    if (n) setNote(n);
-    else setMissing(true);
+    fetchNote(id).then((n) => {
+      if (n) setNote(n);
+      else setMissing(true);
+    });
   }, [id]);
 
   function update(next: Note) {
-    saveNote(next);
     setNote(next);
+    saveNote(next); // saved on the phone instantly, backed up to Supabase in the background
   }
 
   if (missing)
@@ -64,10 +65,13 @@ export default function NotePage() {
         {menu && (
           <div className="menu">
             <button
-              onClick={() => {
-                if (confirm(`Delete "${note.title}"? This can't be undone.`)) {
-                  deleteNote(note.id);
+              onClick={async () => {
+                if (!confirm(`Delete "${note.title}"? This can't be undone.`)) return;
+                try {
+                  await deleteNote(note.id);
                   router.push("/");
+                } catch {
+                  alert("Couldn't delete right now. Check your connection and try again.");
                 }
               }}
             >

@@ -12,7 +12,9 @@ A phone-first study app: explain what you're learning out loud, and it turns you
 4. **add more**: record again on a note and the new bits get merged in.
 5. **recite it**: say everything you remember with no peeking, and get a recall score plus what you forgot.
 
-Four themes: blush, sky, sage, lilac. Notes are stored on your phone (localStorage) for now.
+Four themes: blush, sky, sage, lilac.
+
+**Your notes are backed up in Supabase** (project `yapnotes`), tied to your account, so they survive clearing Safari, deleting the app or losing your phone, and show up on any device you sign in on. A copy is also cached on the device, so notes still open offline; anything saved offline backs up next time you're online. Settings (⚙︎) also has a "download a backup" button.
 
 ## Run it on your phone (Vercel, ~5 min)
 
@@ -20,8 +22,8 @@ Four themes: blush, sky, sage, lilac. Notes are stored on your phone (localStora
 2. Add these environment variables:
    - `OPENAI_API_KEY`: for transcription
    - `ANTHROPIC_API_KEY`: for making the notes
-   - `APP_PASSCODE`: any secret word; it stops anyone else spending your credit
-3. Deploy, open the URL on your phone, tap the ⚙︎ and enter your passcode.
+   - `ALLOWED_EMAIL`: your email; only this account can use the AI (so nobody else spends your credit)
+3. Deploy, open the URL on your phone and make your account with that email. Tap the confirm link in the email, then sign in.
 4. Add it to your home screen (iPhone: Share → Add to Home Screen) so it opens like an app.
 
 ## Run it locally
@@ -40,7 +42,13 @@ Next.js 16 · Claude (`claude-sonnet-5-5`) for notes and grading · OpenAI `gpt-
 
 ## Ideas for later
 
-- sync across devices (Supabase)
 - spaced-repetition reminders ("time to recite Actin")
 - link a note to the YouTube video or ChatGPT chat you learned from
 - export a note as an image to share
+
+## Supabase notes
+
+- Table `public.notes`, one row per note, with row-level security so each account only ever sees its own notes.
+- In the Supabase dashboard → Authentication → URL Configuration, set the **Site URL** to your Vercel URL so the confirm-email link lands back on the app.
+- Once your account exists, you can switch off "Allow new users to sign up" (Authentication → Sign In / Providers) so nobody else can make an account.
+- Free Supabase projects pause after about a week of no use. Your notes are **not** deleted when that happens; open the dashboard and hit "Restore", and the app keeps showing your cached notes meanwhile.

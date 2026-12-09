@@ -1,17 +1,26 @@
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { SUPABASE_KEY, SUPABASE_URL } from "./supabase";
 
-// The API routes spend your OpenAI and Anthropic credit, so once the app is
-// online they are locked behind a passcode only you know (APP_PASSCODE).
-export function checkPasscode(req: Request): NextResponse | null {
-  const expected = process.env.APP_PASSCODE;
-  if (!expected) {
+// The API routes spend your OpenAI and Anthropic credit, so they only work
+// for a signed-in account, and (when ALLOWED_EMAIL is set) only for yours.
+export async function requireUser(req: Request): Promise<NextResponse | null> {
+  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return NextResponse.json({ error: "Please sign in again" }, { status: 401 });
+
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  const { data, error } = await sb.auth.getUser(token);
+  if (error || !data.user) return NextResponse.json({ error: "Please sign in again" }, { status: 401 });
+
+  const allowed = process.env.ALLOWED_EMAIL?.toLowerCase().split(",").map((e) => e.trim());
+  if (!allowed?.length || !allowed[0]) {
     if (process.env.NODE_ENV === "production") {
-      return NextResponse.json({ error: "Set APP_PASSCODE on the server first." }, { status: 500 });
+      return NextResponse.json({ error: "Set ALLOWED_EMAIL on the server first." }, { status: 500 });
     }
-    return null; // local dev without a passcode is fine
+    return null;
   }
-  if (req.headers.get("x-passcode") !== expected) {
-    return NextResponse.json({ error: "Wrong passcode" }, { status: 401 });
+  if (!allowed.includes((data.user.email || "").toLowerCase())) {
+    return NextResponse.json({ error: "This account isn't allowed to use yapnotes" }, { status: 403 });
   }
   return null;
 }

@@ -1,11 +1,12 @@
 "use client";
-import { getPasscode } from "./store";
+import { supabase } from "./supabase";
 import type { NoteDraft, ReciteResult } from "./types";
 
 async function call<T>(path: string, init: RequestInit): Promise<T> {
+  const { data: auth } = await supabase().auth.getSession();
   const res = await fetch(path, {
     ...init,
-    headers: { ...(init.headers || {}), "x-passcode": getPasscode() },
+    headers: { ...(init.headers || {}), authorization: `Bearer ${auth.session?.access_token || ""}` },
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
