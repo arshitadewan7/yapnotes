@@ -1,6 +1,6 @@
 /* =========================================================
    yapnotes app chrome.
-   Two voices: Bricolage Grotesque for the product, handwriting
+   Two voices: Syne (display) + Space Grotesk (text) for the product, handwriting
    only for your notes (see note.css) and the red-pen grades.
    ========================================================= */
 :root {
@@ -14,8 +14,8 @@
   --pink: #f7a8bd;
   --pink-soft: #fde4eb;
   --booth: #14162a;
-  --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
-  --ui: "Figtree", system-ui, -apple-system, sans-serif;
+  --display: "Syne", "Space Grotesk", system-ui, sans-serif;
+  --ui: "Space Grotesk", system-ui, -apple-system, sans-serif;
   --hand: "Gaegu", "Patrick Hand", cursive;
   --paper-shadow: 0 1px 1px rgba(27, 30, 46, 0.04), 0 10px 24px -14px rgba(27, 30, 46, 0.28);
   --float: 0 18px 40px -18px rgba(27, 30, 46, 0.45);
@@ -1439,4 +1439,50 @@ h3 {
   font-size: 13px;
   text-align: center;
   line-height: 1.5;
+}
+
+/* ---------- display type: Syne, lowercase, a little attitude ---------- */
+.wordmark,
+.hero h1,
+.upnext h2,
+.section-head h2,
+.welcome h2,
+.block-head h3,
+.sticky h3,
+.marked h2,
+.booth h2,
+.landing > h1,
+.me b,
+.note-bar-title b,
+.streak b,
+.yap b {
+  font-family: var(--display);
+  font-weight: 800;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
+}
+.hero h1 {
+  font-size: clamp(34px, 9.5vw, 44px);
+  line-height: 1.02;
+}
+.landing > h1 {
+  font-size: clamp(40px, 11.5vw, 56px);
+  line-height: 1;
+}
+.booth h2 {
+  font-size: 34px;
+  line-height: 1.05;
+}
+.marked h2 {
+  font-size: 27px;
+}
+.note-bar-title b {
+  font-weight: 700;
+  font-size: 15px;
+}
+.yap b {
+  font-size: 20px;
+}
+.btn {
+  letter-spacing: 0;
 }
