@@ -42,12 +42,6 @@ function mmss(s: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-// Camcorder-style timecode, e.g. 00:01:07
-function timecode(s: number) {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
-}
-
 export default function YapSheet({
   mode,
   topic,
@@ -139,17 +133,9 @@ export default function YapSheet({
   return (
     <div className="booth" role="dialog" aria-modal="true" aria-label="Record">
       <div className="booth-top">
-        {!rec.recording && (
-          <button onClick={onClose} disabled={!!busy}>
-            Cancel
-          </button>
-        )}
-        {rec.recording && (
-          <span className="rec-tag" aria-live="polite">
-            <i /> REC
-          </span>
-        )}
-        {rec.recording && <span className="tc">{timecode(rec.seconds)}</span>}
+        <button onClick={onClose} disabled={!!busy || rec.recording}>
+          Cancel
+        </button>
         {!busy && !rec.recording && !typing && <button onClick={() => setTyping(true)}>Type instead</button>}
       </div>
 
@@ -198,7 +184,7 @@ export default function YapSheet({
                   <span key={i} style={{ height: `${6 + v * 68}px` }} />
                 ))}
               </div>
-              <p className="timer">{rec.recording ? `${mmss(rec.seconds)} recorded` : ""}</p>
+              <p className="timer">{rec.recording ? mmss(rec.seconds) : ""}</p>
               <button
                 className={`rec-btn ${rec.recording ? "on" : ""}`}
                 onClick={toggle}

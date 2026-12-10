@@ -1,24 +1,24 @@
 /* =========================================================
    yapnotes app chrome.
-   Two voices: VCR on-screen type (VT323) for the product, handwriting
+   Two voices: Inter for the product, handwriting
    only for your notes (see note.css) and the red-pen grades.
    ========================================================= */
 :root {
-  --bg: #f4f5f8;
+  --bg: #f6f6f5;
   --surface: #ffffff;
-  --ink: #1b1e2e;
-  --ink-2: #4a4f63;
-  --muted: #8a8fa3;
-  --line: #e6e8ee;
+  --ink: #171717;
+  --ink-2: #525252;
+  --muted: #8a8a8a;
+  --line: #e7e7e5;
   --red: #e5484d;
   --pink: #f7a8bd;
   --pink-soft: #fde4eb;
-  --booth: #14162a;
-  --display: "VT323", ui-monospace, monospace;
-  --ui: "VT323", ui-monospace, monospace;
+  --booth: #ffffff;
+  --display: "Inter", system-ui, -apple-system, sans-serif;
+  --ui: "Inter", system-ui, -apple-system, sans-serif;
   --hand: "Gaegu", "Patrick Hand", cursive;
-  --paper-shadow: 0 1px 1px rgba(27, 30, 46, 0.04), 0 10px 24px -14px rgba(27, 30, 46, 0.28);
-  --float: 0 18px 40px -18px rgba(27, 30, 46, 0.45);
+  --paper-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 24px -14px rgba(0, 0, 0, 0.28);
+  --float: 0 18px 40px -18px rgba(0, 0, 0, 0.45);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -123,7 +123,7 @@ h3 {
   color: var(--ink-2);
 }
 .icon-btn:active {
-  background: rgba(27, 30, 46, 0.06);
+  background: rgba(0, 0, 0, 0.06);
 }
 .pill {
   display: inline-flex;
@@ -134,7 +134,7 @@ h3 {
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
-  background: rgba(27, 30, 46, 0.06);
+  background: rgba(0, 0, 0, 0.06);
   color: var(--ink-2);
 }
 .pill.due {
@@ -288,7 +288,7 @@ h3 {
   width: 22px;
   height: 22px;
   border-radius: 7px;
-  background: #eef0f4;
+  background: #ececea;
 }
 .day.on i {
   background: var(--ink);
@@ -326,7 +326,7 @@ h3 {
   margin-bottom: 34px;
   background: var(--surface);
   border-radius: 22px;
-  box-shadow: inset 0 0 0 1px var(--line), 0 14px 30px -22px rgba(27, 30, 46, 0.4);
+  box-shadow: inset 0 0 0 1px var(--line), 0 14px 30px -22px rgba(0, 0, 0, 0.4);
 }
 .upnext-label {
   margin: 0 0 6px;
@@ -358,7 +358,7 @@ h3 {
   background-color: #fff;
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 11px 11px;
-  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(27, 30, 46, 0.05);
+  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
   transform: rotate(3deg);
   padding: 16px 10px 0;
 }
@@ -426,7 +426,7 @@ h3 {
   padding: 0 14px 0 42px;
   margin-bottom: 18px;
   outline: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238a8fa3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 14px 50%;
 }
@@ -455,7 +455,7 @@ h3 {
   background-color: #fff;
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 15px 15px;
-  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(27, 30, 46, 0.05);
+  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
   transition: transform 0.18s var(--ease);
 }
 .item:active .sheet-mini {
@@ -582,7 +582,7 @@ h3 {
   display: flex;
   justify-content: center;
   padding: 34px 20px calc(18px + env(safe-area-inset-bottom));
-  background: linear-gradient(rgba(244, 245, 248, 0), var(--bg) 60%);
+  background: linear-gradient(rgba(246, 246, 245, 0), var(--bg) 60%);
   pointer-events: none;
 }
 .yap {
@@ -640,7 +640,7 @@ h3 {
   gap: 8px;
   margin: 0 -14px 22px;
   padding: calc(6px + env(safe-area-inset-top)) 8px 8px;
-  background: rgba(244, 245, 248, 0.92);
+  background: rgba(246, 246, 245, 0.92);
   backdrop-filter: saturate(1.6) blur(16px);
   -webkit-backdrop-filter: saturate(1.6) blur(16px);
 }
@@ -674,7 +674,7 @@ h3 {
   background: var(--surface);
   border-radius: 16px;
   padding: 14px;
-  box-shadow: 0 0 0 1px var(--line), 0 20px 44px -16px rgba(27, 30, 46, 0.4);
+  box-shadow: 0 0 0 1px var(--line), 0 20px 44px -16px rgba(0, 0, 0, 0.4);
   animation: pop 0.16s var(--ease);
 }
 @keyframes pop {
@@ -804,9 +804,9 @@ h3 {
   border: 0;
   border-radius: 6px;
   background-color: var(--surface);
-  background-image: repeating-linear-gradient(transparent 0 25px, #dfe7f1 25px 26px);
+  background-image: repeating-linear-gradient(transparent 0 25px, #e3e9f0 25px 26px);
   background-position: 0 10px;
-  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(27, 30, 46, 0.05);
+  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
   padding: 10px 16px 34px;
   text-align: left;
   font-family: var(--note-font);
@@ -876,7 +876,7 @@ h3 {
   box-shadow: 0 0 10px 1px rgba(229, 72, 77, 0.8);
 }
 
-/* ---------- the booth (recording) ---------- */
+/* ---------- recording screen ---------- */
 .booth {
   position: fixed;
   inset: 0;
@@ -884,8 +884,8 @@ h3 {
   display: flex;
   flex-direction: column;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  background: radial-gradient(120% 70% at 50% 78%, #24264a 0%, var(--booth) 60%);
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   animation: rise 0.3s var(--ease);
 }
 @keyframes rise {
@@ -898,14 +898,15 @@ h3 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 52px;
   padding: 8px 12px;
 }
 .booth-top button {
   background: none;
   border: 0;
   padding: 10px;
-  color: rgba(255, 255, 255, 0.7);
-  font-weight: 700;
+  color: var(--ink-2);
+  font-weight: 600;
 }
 .booth-top button:disabled {
   opacity: 0.3;
@@ -921,32 +922,30 @@ h3 {
   overflow-y: auto;
 }
 .booth h2 {
-  font-family: var(--display);
   font-weight: 700;
-  font-size: 38px;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   margin: 8px 0 10px;
 }
 .booth h2 .topic {
-  color: var(--pink);
+  color: var(--red);
 }
 .booth-sub {
   margin: 0 0 20px;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--ink-2);
   line-height: 1.5;
   max-width: 36ch;
 }
 .booth label {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  font-weight: 600;
   margin-bottom: 8px;
 }
 .booth label span {
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.45);
+  font-weight: 400;
+  color: var(--muted);
 }
 .booth input {
   width: 100%;
@@ -954,16 +953,15 @@ h3 {
   padding: 0 14px;
   border: 0;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
   outline: none;
 }
 .booth input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--muted);
 }
 .booth input:focus {
-  box-shadow: inset 0 0 0 2px var(--pink);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 .stage {
   flex: 1;
@@ -985,17 +983,17 @@ h3 {
 .wave span {
   width: 4px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--ink);
   transition: height 0.09s linear;
 }
 .wave.idle span {
-  background: rgba(255, 255, 255, 0.18);
+  background: #d6d6d3;
 }
 .timer {
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
   min-height: 20px;
   margin: 0;
 }
@@ -1006,28 +1004,27 @@ h3 {
   border-radius: 50%;
   border: 0;
   padding: 0;
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 14px 30px -14px rgba(0, 0, 0, 0.35);
   display: grid;
   place-items: center;
 }
 .rec-btn i {
-  width: 72px;
-  height: 72px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 40px 6px rgba(229, 72, 77, 0.55);
   transition: all 0.24s var(--ease);
 }
 .rec-btn.on i {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   animation: glow 1.6s ease-in-out infinite;
 }
 @keyframes glow {
   50% {
-    box-shadow: 0 0 60px 14px rgba(229, 72, 77, 0.45);
+    box-shadow: 0 0 0 10px rgba(229, 72, 77, 0.12);
   }
 }
 .prompt {
@@ -1035,16 +1032,14 @@ h3 {
   max-width: 300px;
   margin: 0;
   text-align: center;
-  font-family: var(--display);
   font-weight: 600;
-  font-size: 20px;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  color: rgba(255, 255, 255, 0.92);
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   animation: swap 0.4s var(--ease);
 }
 .prompt b {
-  color: var(--pink);
+  color: var(--red);
   font-weight: 700;
 }
 @keyframes swap {
@@ -1064,36 +1059,34 @@ h3 {
   padding: 16px;
   outline: none;
   resize: vertical;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 17px;
   line-height: 1.5;
 }
-.typed textarea::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+.typed textarea:focus {
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 .typed .btn {
-  background: #fff;
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 .busy {
   flex: 1;
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 14px;
+  gap: 12px;
   text-align: center;
 }
 .busy p {
   margin: 0;
-  font-family: var(--display);
   font-weight: 600;
-  font-size: 20px;
-  letter-spacing: -0.02em;
+  font-size: 19px;
+  letter-spacing: -0.015em;
 }
 .busy small {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
   font-size: 14px;
 }
 .loader {
@@ -1106,7 +1099,7 @@ h3 {
   width: 5px;
   height: 12px;
   border-radius: 3px;
-  background: #fff;
+  background: var(--ink);
   animation: eq 1s ease-in-out infinite;
 }
 .loader span:nth-child(2) {
@@ -1124,11 +1117,10 @@ h3 {
 @keyframes eq {
   50% {
     height: 36px;
-    background: var(--pink);
+    background: var(--red);
   }
 }
 .booth .error {
-  color: #ff8a8e;
   text-align: center;
 }
 
@@ -1160,7 +1152,7 @@ h3 {
   background-color: #fff;
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 22px 22px;
-  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(27, 30, 46, 0.05);
+  box-shadow: var(--paper-shadow), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 .marked .tape {
   top: -9px;
@@ -1259,7 +1251,7 @@ h3 {
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: rgba(20, 22, 42, 0.38);
+  background: rgba(0, 0, 0, 0.38);
   display: grid;
   place-items: end center;
   animation: fade 0.2s ease;
@@ -1393,7 +1385,7 @@ h3 {
   transform-origin: top center;
 }
 .shot-page .paper {
-  box-shadow: 0 30px 60px -30px rgba(27, 30, 46, 0.5), 0 0 0 1px rgba(27, 30, 46, 0.04);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 .shot-sticky {
   position: absolute;
@@ -1424,7 +1416,7 @@ h3 {
   z-index: 2;
   inset: auto 0 0;
   height: 110px;
-  background: linear-gradient(rgba(244, 245, 248, 0), var(--bg) 80%);
+  background: linear-gradient(rgba(246, 246, 245, 0), var(--bg) 80%);
   pointer-events: none;
 }
 .google {
@@ -1441,202 +1433,45 @@ h3 {
   line-height: 1.5;
 }
 
-/* ---------- VCR type ----------
-   VT323 is a single-weight pixel face drawn small, so everything is
-   set larger than usual and bold is never synthesised. */
-html,
-body {
-  font-size: 20px;
-  font-synthesis: none; /* VT323 has one weight: never fake bold in the app chrome */
+/* ---------- Inter type scale ---------- */
+.wordmark {
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.03em;
 }
-.paper,
-.sheet-mini,
-.thumb,
-.sticky,
-.r-group,
-.flash,
-.shot-sticky {
-  font-synthesis: weight style; /* the notes keep their normal handwriting behaviour */
+.hero h1 {
+  font-weight: 700;
+  font-size: clamp(32px, 9vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
 }
-.wordmark,
-.hero h1,
 .upnext h2,
 .section-head h2,
 .welcome h2,
 .block-head h3,
 .sticky h3,
 .marked h2,
-.booth h2,
-.landing > h1,
 .me b,
 .note-bar-title b,
-.streak b,
-.yap b,
-.btn,
-.upnext-label,
-.pill {
+.yap b {
   font-family: var(--display);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-/* the tape-fringe: a hint of red/blue misregistration on big type */
-.hero h1,
-.landing > h1,
-.booth h2,
-.marked h2 {
-  text-shadow: -1.5px 0 rgba(229, 72, 77, 0.55), 1.5px 0 rgba(70, 140, 230, 0.5);
-}
-.booth h2 {
-  text-shadow: -2px 0 rgba(229, 72, 77, 0.8), 2px 0 rgba(90, 170, 255, 0.7), 0 0 18px rgba(255, 255, 255, 0.25);
-}
-.wordmark {
-  font-size: 28px;
-}
-.hero h1 {
-  font-size: clamp(46px, 13vw, 60px);
-  line-height: 0.9;
-}
-.hero-date {
-  font-size: 20px;
-}
-.hero p,
-.landing-sub {
-  font-size: 22px;
-  line-height: 1.2;
-}
-.landing > h1 {
-  font-size: clamp(52px, 15vw, 72px);
-  line-height: 0.88;
-}
-.booth h2 {
-  font-size: 46px;
-  line-height: 0.95;
-}
-.booth-sub {
-  font-size: 21px;
-  line-height: 1.2;
-}
-.marked h2 {
-  font-size: 38px;
-  line-height: 0.95;
-}
-.upnext h2 {
-  font-size: 36px;
-  line-height: 0.95;
-}
-.upnext-label {
-  font-size: 19px;
-}
-.upnext-meta {
-  font-size: 20px;
-  line-height: 1.15;
-}
-.section-head h2,
-.welcome h2 {
-  font-size: 32px;
-}
-.section-head span,
-.streak span {
-  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 .streak b {
-  font-size: 40px;
-  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
-.day {
-  font-size: 16px;
+.landing > h1 {
+  font-weight: 700;
+  font-size: clamp(38px, 11vw, 54px);
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
-.block-head h3,
-.sticky h3 {
-  font-size: 28px;
-}
-.block-head p,
-.quiz-hint {
+.yap b {
   font-size: 18px;
 }
 .btn {
-  font-size: 23px;
-}
-.pill {
-  height: 26px;
-  font-size: 17px;
-}
-.item-info b {
-  font-size: 21px;
-  line-height: 1;
-}
-.note-bar-title b {
-  font-size: 22px;
-}
-.note-bar-title span {
-  font-size: 17px;
-}
-.yap b {
-  font-size: 28px;
-}
-.search,
-.booth input,
-.typed textarea {
-  font-size: 21px;
-}
-.prompt {
-  font-family: var(--display);
-  font-size: 27px;
-  line-height: 1.05;
-  letter-spacing: 0.01em;
-}
-.timer {
-  font-size: 22px;
-}
-.r-group h4,
-.next-due,
-.tip,
-.said,
-.rows > *,
-.steps li,
-.marked > p,
-.fine,
-.booth label,
-.popover p {
-  font-size: 19px;
-  line-height: 1.2;
-}
-.steps li::before {
-  font-size: 18px;
-}
-
-/* camcorder overlay in the recording booth */
-.rec-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 24px;
-  color: #fff;
-  letter-spacing: 0.06em;
-}
-.rec-tag i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--red);
-  animation: blink 1s steps(1) infinite;
-}
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-.tc {
-  font-size: 24px;
-  color: rgba(255, 255, 255, 0.8);
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-}
-.booth::after {
-  /* faint scanlines */
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
