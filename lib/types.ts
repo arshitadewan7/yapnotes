@@ -17,6 +17,7 @@ export type Note = {
   id: string;
   title: string;
   emoji: string;
+  notebook: string;
   theme: Theme;
   createdAt: number;
   updatedAt: number;
@@ -28,7 +29,7 @@ export type Note = {
 };
 
 // What the AI returns when it builds or updates a note.
-export type NoteDraft = Pick<Note, "title" | "emoji" | "blocks" | "gaps" | "questions">;
+export type NoteDraft = Pick<Note, "title" | "emoji" | "notebook" | "blocks" | "gaps" | "questions">;
 
 export type ReciteResult = {
   score: number;

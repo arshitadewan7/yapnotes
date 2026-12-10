@@ -14,6 +14,7 @@ type Row = {
   id: string;
   title: string;
   emoji: string;
+  notebook: string | null;
   theme: Theme;
   blocks: Note["blocks"];
   gaps: string[];
@@ -28,6 +29,7 @@ const toNote = (r: Row): Note => ({
   id: r.id,
   title: r.title,
   emoji: r.emoji,
+  notebook: r.notebook || "",
   theme: r.theme,
   blocks: r.blocks,
   gaps: r.gaps,
@@ -42,6 +44,7 @@ const toRow = (n: Note) => ({
   id: n.id,
   title: n.title,
   emoji: n.emoji,
+  notebook: n.notebook || "",
   theme: n.theme,
   blocks: n.blocks,
   gaps: n.gaps,

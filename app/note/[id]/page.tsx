@@ -5,8 +5,9 @@ import { Suspense, useEffect, useState } from "react";
 import NoteView from "@/components/NoteView";
 import YapSheet from "@/components/YapSheet";
 import { grade, makeNote } from "@/lib/api";
+import { LOOSE, notebookHref, notebookNames, notebookOf } from "@/lib/notebooks";
 import { dueText, isDue, whenText } from "@/lib/review";
-import { cachedNote, deleteNote, fetchNote, saveNote } from "@/lib/store";
+import { cachedNote, cachedNotes, deleteNote, fetchNote, saveNote } from "@/lib/store";
 import type { Note, ReciteResult, Theme } from "@/lib/types";
 
 const THEMES: Theme[] = ["blush", "sky", "sage", "lilac"];
@@ -63,13 +64,22 @@ function NotePage() {
     );
   if (!note) return null;
 
-  const draft = { title: note.title, emoji: note.emoji, blocks: note.blocks, gaps: note.gaps, questions: note.questions };
+  const draft = {
+    title: note.title,
+    emoji: note.emoji,
+    notebook: note.notebook || "",
+    blocks: note.blocks,
+    gaps: note.gaps,
+    questions: note.questions,
+  };
+  const book = notebookOf(note);
+  const allBooks = [...new Set([...notebookNames(cachedNotes()), ...(book !== LOOSE ? [book] : [])])].sort();
   const dueNow = isDue(note);
 
   return (
     <main className={`note-page theme-${note.theme}`}>
       <header className="note-bar">
-        <Link href="/" className="icon-btn" aria-label="Back to your pages">
+        <Link href={notebookHref(book)} className="icon-btn" aria-label={`Back to ${book}`}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 5l-7 7 7 7" />
           </svg>
@@ -92,6 +102,27 @@ function NotePage() {
         </button>
         {menu && (
           <div className="popover">
+            <p>Notebook</p>
+            <select
+              className="nb-select"
+              value={book === LOOSE ? "" : book}
+              onChange={(e) => {
+                let next = e.target.value;
+                if (next === "__new") {
+                  next = (prompt("Name the new notebook (e.g. Chemistry)") || "").trim();
+                  if (!next) return;
+                }
+                update({ ...note, notebook: next, updatedAt: Date.now() });
+              }}
+            >
+              <option value="">{LOOSE}</option>
+              {allBooks.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+              <option value="__new">New notebook…</option>
+            </select>
             <p>Tape colour</p>
             <div className="swatches">
               {THEMES.map((t) => (
@@ -110,7 +141,7 @@ function NotePage() {
                 if (!confirm(`Delete "${note.title}"? This can't be undone.`)) return;
                 try {
                   await deleteNote(note.id);
-                  router.push("/");
+                  router.push(notebookHref(book));
                 } catch {
                   alert("Couldn't delete right now. Check your connection and try again.");
                 }

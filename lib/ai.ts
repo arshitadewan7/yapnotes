@@ -59,6 +59,10 @@ const noteSchema = {
   properties: {
     title: { type: "string", description: "Short topic title, 1 to 4 words" },
     emoji: { type: "string", description: "One emoji that fits the topic" },
+    notebook: {
+      type: "string",
+      description: "The subject notebook this page belongs in, 1 to 2 words, e.g. Biology, AI, Economics",
+    },
     blocks: { type: "array", items: blockSchema },
     gaps: strList,
     questions: {
@@ -71,7 +75,7 @@ const noteSchema = {
       },
     },
   },
-  required: ["title", "emoji", "blocks", "gaps", "questions"],
+  required: ["title", "emoji", "notebook", "blocks", "gaps", "questions"],
   additionalProperties: false,
 };
 
@@ -139,17 +143,23 @@ function cleanNote(n: NoteDraft): NoteDraft {
   return {
     title: n.title || "Untitled",
     emoji: n.emoji || "📝",
+    notebook: (n.notebook || "").trim(),
     blocks: Array.isArray(n.blocks) ? n.blocks : [],
     gaps: Array.isArray(n.gaps) ? n.gaps : [],
     questions: Array.isArray(n.questions) ? n.questions.filter((q) => q && q.q && q.a) : [],
   };
 }
 
-export async function buildNote(transcript: string, existing?: NoteDraft): Promise<NoteDraft> {
+export async function buildNote(transcript: string, existing?: NoteDraft, notebooks: string[] = []): Promise<NoteDraft> {
+  const shelf = notebooks.length
+    ? `\n\nMy existing notebooks: ${notebooks.map((n) => `"${n}"`).join(", ")}. For "notebook", use one of these exact names if the topic fits; only make up a new subject name if none fit.`
+    : `\n\nFor "notebook", name the broad subject (e.g. Biology, AI, Economics).`;
   const user = existing
     ? `Here is my existing note as JSON:\n${JSON.stringify(existing)}\n\nI just explained more about this topic out loud. Merge what I said into the note: add new points in the right sections, fix anything I corrected, keep everything still valid. Update the gaps (drop ones I've now covered) and the questions.\n\nWhat I said:\n"""${transcript}"""`
     : `I just explained this topic out loud while learning it. Turn it into my study note.\n\nWhat I said:\n"""${transcript}"""`;
-  return cleanNote(await callJSON<NoteDraft>(NOTE_STYLE, user, noteSchema));
+  const note = cleanNote(await callJSON<NoteDraft>(NOTE_STYLE, user + (existing ? "" : shelf), noteSchema));
+  if (existing) note.notebook = existing.notebook; // adding to a page never moves it
+  return note;
 }
 
 export async function gradeRecital(note: NoteDraft, transcript: string): Promise<ReciteResult> {

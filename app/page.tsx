@@ -5,28 +5,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@/components/AuthGate";
 import YapSheet from "@/components/YapSheet";
 import { makeNote } from "@/lib/api";
-import { activeDays, dueNotes, dueText, isDue, streak, thisWeek, whenText } from "@/lib/review";
+import { NotebookCover, PageCard } from "@/components/Shelf";
+import { groupNotebooks, notebookNames } from "@/lib/notebooks";
+import { activeDays, dueNotes, streak, thisWeek, whenText } from "@/lib/review";
 import { SAMPLE } from "@/lib/sample";
 import { cachedNotes, clearDeviceCache, createNote, exportNotes, hasUnsynced, syncNotes } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
-import type { Block, Note } from "@/lib/types";
+import type { Note } from "@/lib/types";
 
 function hello(name: string) {
   const h = new Date().getHours();
   const part = h < 5 ? "Up late" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 22 ? "Evening" : "Up late";
   return name ? `${part}, ${name}.` : `${part}.`;
-}
-
-// A few lines of the note for the page preview.
-function previewLines(blocks: Block[]) {
-  const out: string[] = [];
-  for (const b of blocks) {
-    if (b.type === "bullet") out.push(b.text);
-    else if (b.type === "definition") out.push(`${b.term}: ${b.meaning}`);
-    else if (b.type === "flow") out.push(b.steps.join(" → "));
-    if (out.length >= 6) break;
-  }
-  return out.map((l) => l.replace(/\*\*/g, "").replace(/->/g, "→"));
 }
 
 const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
@@ -59,6 +49,7 @@ export default function Home() {
 
   const due = useMemo(() => dueNotes(notes), [notes]);
   const days = useMemo(() => activeDays(notes), [notes]);
+  const shelf = useMemo(() => groupNotebooks(notes), [notes]);
   const run = streak(days);
   const next = due[0];
   const shown = q
@@ -182,48 +173,32 @@ export default function Home() {
       )}
 
       {notes.length > 0 && (
-        <section aria-label="Your pages">
+        <section aria-label="Your notebooks">
           <div className="section-head">
-            <h2>Library</h2>
+            <h2>Notebooks</h2>
             <span>
-              {notes.length} {notes.length === 1 ? "page" : "pages"}
+              {shelf.length} {shelf.length === 1 ? "notebook" : "notebooks"}, {notes.length} {notes.length === 1 ? "page" : "pages"}
             </span>
           </div>
           {notes.length > 3 && (
-            <input className="search" placeholder="Search your pages" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search your pages" />
+            <input className="search" placeholder="Search all your pages" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search all your pages" />
           )}
-          <div className="library">
-            {shown.map((n) => {
-              const dueNow = isDue(n);
-              return (
-                <Link key={n.id} href={`/note/${n.id}`} className={`item theme-${n.theme}`}>
-                  <div className="sheet-mini">
-                    <span className="tape" />
-                    <div className="lines">
-                      <h3>{n.title}</h3>
-                      <ul>
-                        {previewLines(n.blocks).map((l, i) => (
-                          <li key={i}>{l}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    {n.lastRecite && (
-                      <span className="grade" aria-label={`Last recall ${n.lastRecite.score}%`}>
-                        {n.lastRecite.score}
-                      </span>
-                    )}
-                  </div>
-                  <div className="item-info">
-                    <b>
-                      {n.emoji} {n.title}
-                    </b>
-                    <span className={`pill ${dueNow ? "due" : ""}`}>{dueNow ? "Ready to recite" : dueText(n).replace(/^recite/, "Recite")}</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-          {q && shown.length === 0 && <p className="hero-date">No pages match &ldquo;{q}&rdquo;.</p>}
+          {q ? (
+            <>
+              <div className="library">
+                {shown.map((n) => (
+                  <PageCard key={n.id} n={n} />
+                ))}
+              </div>
+              {shown.length === 0 && <p className="hero-date">No pages match &ldquo;{q}&rdquo;.</p>}
+            </>
+          ) : (
+            <div className="shelf">
+              {shelf.map((nb) => (
+                <NotebookCover key={nb.name} nb={nb} />
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -241,7 +216,7 @@ export default function Home() {
           mode="new"
           onClose={() => setYapping(false)}
           onTranscript={async (text) => {
-            const draft = await makeNote(text);
+            const draft = await makeNote(text, undefined, notebookNames(notes));
             const note = await createNote(draft, text);
             router.push(`/note/${note.id}`);
           }}

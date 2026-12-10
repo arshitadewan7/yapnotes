@@ -4,6 +4,7 @@ import type { NoteDraft } from "./types";
 export const SAMPLE: NoteDraft & { transcript: string } = {
   title: "Actin",
   emoji: "🧬",
+  notebook: "Biology",
   transcript:
     "ok so actin is this globular protein that assembles into filaments. G-actin is the globular single form and F-actin is the filament form...",
   blocks: [

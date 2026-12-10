@@ -22,11 +22,11 @@ export async function transcribe(audio: Blob, hint = ""): Promise<string> {
   return text;
 }
 
-export function makeNote(transcript: string, existing?: NoteDraft) {
+export function makeNote(transcript: string, existing?: NoteDraft, notebooks: string[] = []) {
   return call<NoteDraft>("/api/note", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ transcript, existing }),
+    body: JSON.stringify({ transcript, existing, notebooks }),
   });
 }
 
