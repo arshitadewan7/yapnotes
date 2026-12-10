@@ -67,19 +67,15 @@ function SignIn() {
         yapnotes
       </p>
       <h1>
-        Say it out loud.
-        <span>Remember it for real.</span>
+        Read it out loud.
+        <span>Get pretty notes.</span>
       </h1>
       <p className="landing-sub">
-        Explain what you learned in your own words. Get a page that looks handwritten, then recite it until it sticks.
+        Read what you&apos;re learning, from ChatGPT, an article or a textbook. yapnotes turns it into neat, handwritten-style notes, and keeps adding as you read on.
       </p>
       <div className="shot" aria-hidden="true">
         <div className="shot-page">
-          <NoteView note={{ ...SAMPLE, theme: "blush", lastRecite: { score: 86, nailed: [], missed: [], wrong: [], tip: "", at: 0 } }} />
-        </div>
-        <div className="shot-sticky">
-          <b>You might&apos;ve missed</b>
-          why is nucleation the slow step?
+          <NoteView note={{ ...SAMPLE, theme: "blush" }} />
         </div>
       </div>
       <button className="btn btn-ghost google" onClick={google} disabled={busy}>

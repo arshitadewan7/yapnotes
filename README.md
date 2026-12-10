@@ -1,19 +1,17 @@
 # yapnotes.
 
-say it out loud. get pretty notes. actually remember it.
+read it out loud. get pretty notes.
 
-A phone-first study app: explain what you're learning out loud, and it turns your yapping into aesthetic hand-written-style notes. Then recite from memory and it tells you what you nailed, forgot, or mixed up.
+A phone-first study app: read what you're learning out loud and it turns it into aesthetic, handwritten-style notes. Keep reading and it keeps adding to the same page.
 
 ## How it works
 
-1. **yap**: tap the mic and teach the topic back in your own words.
-2. **notes**: it's transcribed (OpenAI) and organised by Claude into a note with highlighted headings, arrows, ↳ sub-points, compare columns, flow chips and formulas, keeping your own wording.
-3. **gaps + quiz**: a "you might've missed" sticky note and flip cards to test yourself.
-4. **add more**: record again on a note and the new bits get merged in.
-5. **recite it**: say everything you remember with no peeking, and get your page marked in red pen: what you remembered, left out and mixed up.
-6. **up next**: the home screen shows which page to recite today. The better you did last time, the longer until it's due again (1, 2, 4 or 7 days).
+1. **Yap**: open what you're learning (a ChatGPT answer, an article, a textbook), tap Yap and read it out loud.
+2. **Notes**: it's transcribed (OpenAI) and Claude condenses it into a note with highlighted headings, arrows, ↳ sub-points, compare columns, flow chips and formulas, filed into the right notebook (Biology, AI…).
+3. **Keep reading**: record the next part on the same page; notes for just the new part are added to the end, so earlier notes are never rewritten.
+4. **Paste text instead**: if you can't talk out loud, paste or type the text.
 
-Four themes: blush, sky, sage, lilac.
+Four page themes: blush, sky, sage, lilac.
 
 **Your notes are backed up in Supabase** (project `yapnotes`), tied to your account, so they survive clearing Safari, deleting the app or losing your phone, and show up on any device you sign in on. A copy is also cached on the device, so notes still open offline; anything saved offline backs up next time you're online. Settings (⚙︎) also has a "download a backup" button.
 

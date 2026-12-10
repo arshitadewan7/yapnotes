@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { labelSize, notebookHref, type Notebook } from "@/lib/notebooks";
-import { dueText, isDue } from "@/lib/review";
+import { whenText } from "@/lib/review";
 import type { Block, Note } from "@/lib/types";
 
 // A few lines of a page for its preview.
@@ -26,7 +26,6 @@ export function NotebookCover({ nb }: { nb: Notebook }) {
         <div className="nb-label">
           <b style={{ fontSize: labelSize(nb.name) }}>{nb.name}</b>
         </div>
-        {nb.due > 0 && <span className="nb-flag">{nb.due} to recite</span>}
       </div>
       <p className="nb-meta">
         {nb.pages.length} {nb.pages.length === 1 ? "page" : "pages"}
@@ -37,7 +36,6 @@ export function NotebookCover({ nb }: { nb: Notebook }) {
 
 // A page inside a notebook: a mini sheet with its first few lines.
 export function PageCard({ n }: { n: Note }) {
-  const dueNow = isDue(n);
   return (
     <Link href={`/note/${n.id}`} className={`item theme-${n.theme}`}>
       <div className="sheet-mini">
@@ -50,17 +48,12 @@ export function PageCard({ n }: { n: Note }) {
             ))}
           </ul>
         </div>
-        {n.lastRecite && (
-          <span className="grade" aria-label={`Last recall ${n.lastRecite.score}%`}>
-            {n.lastRecite.score}
-          </span>
-        )}
       </div>
       <div className="item-info">
         <b>
           {n.emoji} {n.title}
         </b>
-        <span className={`pill ${dueNow ? "due" : ""}`}>{dueNow ? "Ready to recite" : dueText(n).replace(/^recite/, "Recite")}</span>
+        <span className="item-when">Edited {whenText(n.updatedAt)}</span>
       </div>
     </Link>
   );

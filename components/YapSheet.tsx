@@ -3,37 +3,17 @@ import { useEffect, useState } from "react";
 import { transcribe } from "@/lib/api";
 import { useRecorder } from "@/lib/useRecorder";
 
-type Mode = "new" | "add" | "recite";
+type Mode = "new" | "add";
 
-// Nudges that rotate while you talk, so the explanation covers what matters.
+// Gentle reminders that rotate while you read.
 const PROMPTS: Record<Mode, string[]> = {
-  new: [
-    "Start with <b>what it is</b>",
-    "Now say <b>why it matters</b>",
-    "Give an <b>example</b>",
-    "How is it <b>different</b> from something similar?",
-    "What's the bit people <b>get wrong</b>?",
-    "Sum it up in <b>one line</b>",
-  ],
-  add: [
-    "What's the <b>new bit</b>?",
-    "Anything you'd <b>correct</b>?",
-    "Give an <b>example</b>",
-    "How does it <b>connect</b> to what's there?",
-  ],
-  recite: [
-    "Start with the <b>big idea</b>",
-    "Walk through the <b>steps</b>",
-    "Say the <b>key terms</b> and what they mean",
-    "Any <b>comparisons</b>?",
-    "Not sure? <b>guess</b>, it still helps",
-  ],
+  new: ["Read at <b>your own pace</b>", "Pausing is fine, <b>still listening</b>", "Tap the square when you <b>finish this part</b>"],
+  add: ["Read the <b>next part</b>", "Pausing is fine, <b>still listening</b>", "Tap the square when you <b>finish this part</b>"],
 };
 
 const BUSY: Record<Mode, string> = {
-  new: "Writing up your page",
-  add: "Adding it to your page",
-  recite: "Marking your recital",
+  new: "Making your notes",
+  add: "Adding to your page",
 };
 
 const BARS = 32;
@@ -147,23 +127,17 @@ export default function YapSheet({
 
   const title =
     mode === "new" ? (
-      "Teach it back."
-    ) : mode === "add" ? (
-      <>
-        Add to <span className="topic">{topic}</span>
-      </>
+      "Read it out loud."
     ) : (
       <>
-        Recite <span className="topic">{topic}</span>
+        Keep reading <span className="topic">{topic}</span>
       </>
     );
 
   const sub =
     mode === "new"
-      ? "Explain what you just learned like you're teaching a friend. Messy is fine. The page comes out tidy."
-      : mode === "add"
-        ? "Say the next part, or correct something. It slots into the right place on your page."
-        : "No peeking. Say everything you remember and see what you missed.";
+      ? "Read what you're learning: a ChatGPT answer, an article, your textbook. It turns into neat notes."
+      : "Read the next part. The new notes get added to the end of this page.";
 
   return (
     <div className="booth" role="dialog" aria-modal="true" aria-label="Record">
@@ -171,7 +145,7 @@ export default function YapSheet({
         <button onClick={onClose} disabled={!!busy || rec.recording}>
           Cancel
         </button>
-        {!busy && !rec.recording && !typing && <button onClick={() => setTyping(true)}>Type instead</button>}
+        {!busy && !rec.recording && !typing && <button onClick={() => setTyping(true)}>Paste text instead</button>}
       </div>
 
       <div className="booth-body">
@@ -188,19 +162,19 @@ export default function YapSheet({
               <span />
             </div>
             <p>{busy}…</p>
-            <small>Usually takes 10 to 20 seconds.</small>
+            <small>Usually takes 10 to 20 seconds. Keep the app open.</small>
           </div>
         ) : typing ? (
           <div className="typed">
             <textarea
               autoFocus
-              aria-label="Type your explanation"
-              placeholder="Type it the way you'd say it…"
+              aria-label="Paste or type the text"
+              placeholder="Paste or type the text…"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
             />
             <button className="btn" onClick={() => finish(typed)} disabled={!typed.trim()}>
-              {mode === "recite" ? "Mark my recital" : "Make my page"}
+              {mode === "add" ? "Add to my page" : "Make my notes"}
             </button>
           </div>
         ) : (
@@ -223,7 +197,7 @@ export default function YapSheet({
               <button
                 className={`rec-btn ${rec.recording ? "on" : ""}`}
                 onClick={toggle}
-                aria-label={rec.recording ? "Stop and make my page" : "Start recording"}
+                aria-label={rec.recording ? "Stop and make my notes" : "Start recording"}
               >
                 <i />
               </button>
@@ -231,7 +205,7 @@ export default function YapSheet({
                 key={rec.recording ? promptIdx : "idle"}
                 className="prompt"
                 dangerouslySetInnerHTML={{
-                  __html: rec.recording ? PROMPTS[mode][promptIdx] : "Tap to start, <b>tap again</b> when you're done",
+                  __html: rec.recording ? PROMPTS[mode][promptIdx] : "Tap to start, <b>tap again</b> when you finish this part",
                 }}
               />
             </div>

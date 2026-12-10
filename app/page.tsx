@@ -7,7 +7,7 @@ import YapSheet from "@/components/YapSheet";
 import { makeNote } from "@/lib/api";
 import { NotebookCover, PageCard } from "@/components/Shelf";
 import { groupNotebooks, notebookNames } from "@/lib/notebooks";
-import { activeDays, dueNotes, streak, thisWeek, whenText } from "@/lib/review";
+import { whenText } from "@/lib/review";
 import { SAMPLE } from "@/lib/sample";
 import { cachedNotes, clearDeviceCache, createNote, exportNotes, hasUnsynced, syncNotes } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
@@ -19,7 +19,6 @@ function hello(name: string) {
   return name ? `${part}, ${name}.` : `${part}.`;
 }
 
-const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 export default function Home() {
   const router = useRouter();
@@ -47,22 +46,16 @@ export default function Home() {
       .catch(() => setSync("offline"));
   }, []);
 
-  const due = useMemo(() => dueNotes(notes), [notes]);
-  const days = useMemo(() => activeDays(notes), [notes]);
   const shelf = useMemo(() => groupNotebooks(notes), [notes]);
-  const run = streak(days);
-  const next = due[0];
+  const last = notes[0]; // most recently edited page
   const shown = q
     ? notes.filter((n) => (n.title + " " + JSON.stringify(n.blocks)).toLowerCase().includes(q.toLowerCase()))
     : notes;
 
   const sub = !notes.length
-    ? "Learned something today? Say it out loud and it becomes a page you'll actually remember."
-    : due.length
-      ? `${due.length} ${due.length === 1 ? "page is" : "pages are"} ready to recite. It takes about two minutes each.`
-      : "You're all caught up. Learn something new and teach it back.";
+    ? "Learning something? Read it out loud and get neat notes you can keep adding to."
+    : `${notes.length} ${notes.length === 1 ? "page" : "pages"} of notes in ${shelf.length} ${shelf.length === 1 ? "notebook" : "notebooks"}.`;
 
-  const today = new Date().toDateString();
 
   return (
     <main className="app">
@@ -89,73 +82,50 @@ export default function Home() {
         <p>{sub}</p>
       </section>
 
-      {notes.length > 0 && (
-        <section className="week" aria-label="This week">
-          <div className="days">
-            {thisWeek().map((d, i) => {
-              const key = d.toDateString();
-              return (
-                <span key={key} className={`day ${days.has(key) ? "on" : ""} ${key === today ? "today" : ""}`}>
-                  <i />
-                  {DAY_LETTERS[i]}
-                </span>
-              );
-            })}
-          </div>
-          <div className="streak">
-            <b>{run}</b>
-            <span>day streak</span>
-          </div>
-        </section>
-      )}
-
-      {next && (
-        <Link href={`/note/${next.id}?recite=1`} className={`upnext theme-${next.theme}`}>
+      {last && (
+        <Link href={`/note/${last.id}?add=1`} className={`upnext theme-${last.theme}`}>
           <div>
-            <p className="upnext-label">Up next</p>
-            <h2>{next.title}</h2>
+            <p className="upnext-label">Pick up where you left off</p>
+            <h2>{last.title}</h2>
             <p className="upnext-meta">
-              {next.lastRecite
-                ? `Last time you got ${next.lastRecite.score}%. Beat it.`
-                : `Made ${whenText(next.createdAt)}. See what stuck.`}
+              Edited {whenText(last.updatedAt)}. Read the next part and it&apos;s added to this page.
             </p>
-            <span className="btn btn-ink">Start recital</span>
+            <span className="btn btn-ink">Keep reading</span>
           </div>
           <div className="thumb" aria-hidden="true">
             <span className="tape" />
-            <b>{next.title}</b>
+            <b>{last.title}</b>
             <i className="ln" />
             <i className="ln" />
             <i className="ln" />
             <i className="ln" />
             <i className="ln" />
-            {next.lastRecite && <i className="grade">{next.lastRecite.score}</i>}
           </div>
         </Link>
       )}
 
       {ready && notes.length === 0 && (
         <section className="welcome">
-          <h2>How yapnotes works</h2>
+          <h2>How it works</h2>
           <ol className="steps">
             <li>
               <span>
-                <b>Learn something.</b> A video, a lecture, a chat with ChatGPT.
+                <b>Open what you&apos;re learning.</b> A ChatGPT answer, an article, your textbook.
               </span>
             </li>
             <li>
               <span>
-                <b>Tap Yap and teach it back.</b> Messy is fine.
+                <b>Tap Yap and read it out loud.</b> Pause whenever you like.
               </span>
             </li>
             <li>
               <span>
-                <b>Get a handwritten-style page</b> plus the bits you missed.
+                <b>Get neat, handwritten-style notes,</b> filed into the right notebook.
               </span>
             </li>
             <li>
               <span>
-                <b>Recite it from memory</b> when it comes up next. That&apos;s what makes it stick.
+                <b>Keep reading</b> and the new notes are added to the same page.
               </span>
             </li>
           </ol>

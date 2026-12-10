@@ -1,27 +1,24 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { NoteDraft, ReciteResult } from "./types";
+import type { NoteDraft } from "./types";
 
 // Server-only: talks to Claude. Keys come from environment variables.
 let client: Anthropic | null = null;
 const anthropic = () => (client ??= new Anthropic());
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
 
-const NOTE_STYLE = `You turn someone's spoken explanation into compact, beautiful study notes, like hand-written revision notes.
+const NOTE_STYLE = `You make notes for someone who is reading study material out loud (often an answer from ChatGPT, an article or a textbook). You receive a transcript of what they read. Turn it into compact, beautiful notes, like neat hand-written revision notes.
 
 How the notes should read:
-- Short shorthand lines, not sentences. Use the kind of abbreviations students write: "w/", "&", "diff.", "b/c", "→" for leads to / becomes, "≈", "↑" "↓".
-- Keep the speaker's own wording and examples wherever they are right. The point is that they learn by explaining, so the note should still sound like them, just cleaned up and organised.
-- Group into sections with short headings. Use a definition block for "term: meaning", a compare block when two things are contrasted (e.g. fast vs slow, organic vs inorganic), a flow block for a process or chain of steps, a formula block for equations or reactions.
-- Bullet kinds: "dot" normal point, "arrow" a consequence or implication (rendered with →), "sub" a detail under the previous bullet (rendered with ↳), "star" something especially important or exam-worthy.
-- Wrap the key term or two in a line with **double asterisks** so it gets highlighted. Do not overdo it.
-- Write the note in the same language the person spoke.
-- Remove filler ("um", "like", "so basically") and repetition.
+- Condense, don't transcribe. Keep the key ideas, definitions, steps, examples and numbers; drop filler, repetition and the "reading aloud" noise (um, okay so, let me read this, page turns).
+- Short shorthand lines, not full sentences. Use the abbreviations students write: "w/", "&", "diff.", "b/c", "→" for leads to / becomes, "≈", "↑" "↓".
+- Group into sections with short headings. Use a definition block for "term: meaning", a compare block when two things are contrasted, a flow block for a process or chain of steps, a formula block for equations or reactions.
+- Bullet kinds: "dot" normal point, "arrow" a consequence or implication (rendered with →), "sub" a detail under the previous bullet (rendered with ↳), "star" something especially important.
+- Wrap the key term or two in a line with **double asterisks** so it gets highlighted. Don't overdo it.
+- Write in the same language as the material.
 
 Accuracy:
-- Only include what the person actually said, corrected where they got it wrong. Do not pad the note with extra content they never mentioned.
-- If they said something incorrect, write the correct version in the note and add a gap like "you said X, but actually Y".
-- gaps: 1 to 5 short, specific things they missed, got wrong, or should be able to explain next time. Phrase them as prompts ("why does ATP hydrolysis stabilise the filament?").
-- questions: 3 to 8 short recall questions with short answers, drawn from the note, for self-testing.`;
+- Only note what was actually read. Don't add outside facts or opinions.
+- If a word was clearly mis-heard by the transcription (e.g. "act in" for "actin"), write the right word.`;
 
 // JSON schemas for the two kinds of answer. Every object is closed
 // (additionalProperties: false) so the model can't invent fields.
@@ -64,39 +61,16 @@ const noteSchema = {
       description: "The subject notebook this page belongs in, 1 to 2 words, e.g. Biology, AI, Economics",
     },
     blocks: { type: "array", items: blockSchema },
-    gaps: strList,
-    questions: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { q: str, a: str },
-        required: ["q", "a"],
-        additionalProperties: false,
-      },
-    },
   },
-  required: ["title", "emoji", "notebook", "blocks", "gaps", "questions"],
+  required: ["title", "emoji", "notebook", "blocks"],
   additionalProperties: false,
 };
 
-const reciteSchema = {
+// When adding to a page, only the new blocks come back; they go at the end.
+const moreSchema = {
   type: "object",
-  properties: {
-    score: { type: "integer", description: "0 to 100, how much of the note's important content was recalled correctly" },
-    nailed: { ...strList, description: "Points they recalled well, short" },
-    missed: { ...strList, description: "Important points from the note they left out, short" },
-    wrong: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { said: str, correct: str },
-        required: ["said", "correct"],
-        additionalProperties: false,
-      },
-    },
-    tip: { type: "string", description: "One short, encouraging, specific tip for the next attempt" },
-  },
-  required: ["score", "nailed", "missed", "wrong", "tip"],
+  properties: { blocks: { type: "array", items: blockSchema } },
+  required: ["blocks"],
   additionalProperties: false,
 };
 
@@ -139,40 +113,36 @@ async function callJSON<T>(system: string, user: string, schema: object): Promis
 }
 
 // Tidy what comes back so the app never trips over a missing field.
-function cleanNote(n: NoteDraft): NoteDraft {
+function cleanBlocks(blocks: unknown): NoteDraft["blocks"] {
+  return Array.isArray(blocks) ? blocks.filter((b) => b && typeof b === "object" && "type" in b) : [];
+}
+
+export async function buildNote(transcript: string, existing?: NoteDraft, notebooks: string[] = []): Promise<NoteDraft> {
+  if (existing) {
+    // Keep going on an existing page: notes for the new part only, added at the end.
+    const recent = existing.blocks.slice(-40);
+    const more = await callJSON<{ blocks: NoteDraft["blocks"] }>(
+      NOTE_STYLE,
+      `I'm continuing to read about "${existing.title}". Here are the notes so far (JSON, most recent part):\n${JSON.stringify(recent)}\n\nMake notes for ONLY what I just read below, to be added at the end of the page. Don't repeat anything already in the notes. Start with a new section block only if this moves to a new subtopic; if it continues the last section, carry on without a heading.\n\nWhat I just read out loud:\n"""${transcript}"""`,
+      moreSchema,
+    );
+    return { ...existing, blocks: [...existing.blocks, ...cleanBlocks(more.blocks)] };
+  }
+
+  const shelf = notebooks.length
+    ? `\n\nMy existing notebooks: ${notebooks.map((n) => `"${n}"`).join(", ")}. For "notebook", use one of these exact names if the topic fits; only make up a new subject name if none fit.`
+    : `\n\nFor "notebook", name the broad subject (e.g. Biology, AI, Economics).`;
+  const n = await callJSON<NoteDraft>(
+    NOTE_STYLE,
+    `Here's what I just read out loud. Make my notes.${shelf}\n\nWhat I read:\n"""${transcript}"""`,
+    noteSchema,
+  );
   return {
     title: n.title || "Untitled",
     emoji: n.emoji || "📝",
     notebook: (n.notebook || "").trim(),
-    blocks: Array.isArray(n.blocks) ? n.blocks : [],
-    gaps: Array.isArray(n.gaps) ? n.gaps : [],
-    questions: Array.isArray(n.questions) ? n.questions.filter((q) => q && q.q && q.a) : [],
-  };
-}
-
-export async function buildNote(transcript: string, existing?: NoteDraft, notebooks: string[] = []): Promise<NoteDraft> {
-  const shelf = notebooks.length
-    ? `\n\nMy existing notebooks: ${notebooks.map((n) => `"${n}"`).join(", ")}. For "notebook", use one of these exact names if the topic fits; only make up a new subject name if none fit.`
-    : `\n\nFor "notebook", name the broad subject (e.g. Biology, AI, Economics).`;
-  const user = existing
-    ? `Here is my existing note as JSON:\n${JSON.stringify(existing)}\n\nI just explained more about this topic out loud. Merge what I said into the note: add new points in the right sections, fix anything I corrected, keep everything still valid. Update the gaps (drop ones I've now covered) and the questions.\n\nWhat I said:\n"""${transcript}"""`
-    : `I just explained this topic out loud while learning it. Turn it into my study note.\n\nWhat I said:\n"""${transcript}"""`;
-  const note = cleanNote(await callJSON<NoteDraft>(NOTE_STYLE, user + (existing ? "" : shelf), noteSchema));
-  if (existing) note.notebook = existing.notebook; // adding to a page never moves it
-  return note;
-}
-
-export async function gradeRecital(note: NoteDraft, transcript: string): Promise<ReciteResult> {
-  const r = await callJSON<ReciteResult>(
-    `You are a kind but honest study partner. The learner is trying to memorise a note by reciting it from memory. Compare what they said with the note. Judge meaning, not exact wording. Keep every item short (a few words to one line). Reply in the language of the note.`,
-    `The note (JSON):\n${JSON.stringify({ title: note.title, blocks: note.blocks })}\n\nMy recital from memory:\n"""${transcript}"""`,
-    reciteSchema,
-  );
-  return {
-    score: Math.max(0, Math.min(100, Math.round(Number(r.score) || 0))),
-    nailed: r.nailed || [],
-    missed: r.missed || [],
-    wrong: r.wrong || [],
-    tip: r.tip || "",
+    blocks: cleanBlocks(n.blocks),
+    gaps: [],
+    questions: [],
   };
 }

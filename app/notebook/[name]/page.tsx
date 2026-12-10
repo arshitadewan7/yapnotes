@@ -6,7 +6,6 @@ import { PageCard } from "@/components/Shelf";
 import YapSheet from "@/components/YapSheet";
 import { makeNote } from "@/lib/api";
 import { LOOSE, coverFor, labelSize, notebookNames, notebookOf } from "@/lib/notebooks";
-import { dueNotes } from "@/lib/review";
 import { cachedNotes, createNote, syncNotes } from "@/lib/store";
 import type { Note } from "@/lib/types";
 
@@ -25,7 +24,6 @@ export default function NotebookPage() {
   }, []);
 
   const pages = useMemo(() => notes.filter((n) => notebookOf(n) === name), [notes, name]);
-  const due = useMemo(() => dueNotes(pages), [pages]);
   const cover = coverFor(name, notebookNames(notes));
   const style = { "--nb-paper": cover.paper, "--nb-spine": cover.spine, "--nb-ink": cover.ink } as CSSProperties;
 
@@ -50,11 +48,10 @@ export default function NotebookPage() {
           <h1>{name}</h1>
           <p>
             {pages.length} {pages.length === 1 ? "page" : "pages"}
-            {due.length ? `, ${due.length} ready to recite` : ""}
           </p>
-          {due.length > 0 && (
-            <Link href={`/note/${due[0].id}?recite=1`} className="btn btn-ink">
-              Recite {due.length > 1 ? "the first one" : "it"}
+          {pages[0] && (
+            <Link href={`/note/${pages[0].id}?add=1`} className="btn btn-ink">
+              Keep reading {pages[0].title}
             </Link>
           )}
         </div>
@@ -64,7 +61,7 @@ export default function NotebookPage() {
         <section className="welcome">
           <h2>This notebook is empty</h2>
           <p className="hero-date" style={{ margin: 0 }}>
-            Tap Yap and explain something about {name === LOOSE ? "anything" : name}. It&apos;ll land here.
+            Tap Yap and read something about {name === LOOSE ? "anything" : name}. It&apos;ll land here.
           </p>
         </section>
       )}

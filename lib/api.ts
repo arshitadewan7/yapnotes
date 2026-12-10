@@ -1,6 +1,6 @@
 "use client";
 import { supabase } from "./supabase";
-import type { NoteDraft, ReciteResult } from "./types";
+import type { NoteDraft } from "./types";
 
 async function call<T>(path: string, init: RequestInit): Promise<T> {
   const { data: auth } = await supabase().auth.getSession();
@@ -40,13 +40,5 @@ export function makeNote(transcript: string, existing?: NoteDraft, notebooks: st
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ transcript, existing, notebooks }),
-  });
-}
-
-export function grade(note: NoteDraft, transcript: string) {
-  return call<ReciteResult>("/api/recite", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ note, transcript }),
   });
 }

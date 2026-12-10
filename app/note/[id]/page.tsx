@@ -4,11 +4,11 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import NoteView from "@/components/NoteView";
 import YapSheet from "@/components/YapSheet";
-import { grade, makeNote } from "@/lib/api";
+import { makeNote } from "@/lib/api";
 import { LOOSE, notebookHref, notebookNames, notebookOf } from "@/lib/notebooks";
-import { dueText, isDue, whenText } from "@/lib/review";
+import { whenText } from "@/lib/review";
 import { cachedNote, cachedNotes, deleteNote, fetchNote, saveNote } from "@/lib/store";
-import type { Note, ReciteResult, Theme } from "@/lib/types";
+import type { Note, Theme } from "@/lib/types";
 
 const THEMES: Theme[] = ["blush", "sky", "sage", "lilac"];
 
@@ -26,17 +26,16 @@ function NotePage() {
   const router = useRouter();
   const [note, setNote] = useState<Note | null>(null);
   const [missing, setMissing] = useState(false);
-  const [sheet, setSheet] = useState<"add" | "recite" | null>(null);
-  const [result, setResult] = useState<ReciteResult | null>(null);
-  const [flipped, setFlipped] = useState<Set<number>>(new Set());
+  const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [fresh, setFresh] = useState(0); // bumps after adding, to scroll to the new notes
 
   useEffect(() => {
     // Show the copy on this phone straight away, then refresh from the backup.
     const local = cachedNote(id);
     if (local) setNote(local);
-    if (search.get("recite") === "1") {
-      setSheet("recite");
+    if (search.get("add") === "1") {
+      setAdding(true);
       router.replace(`/note/${id}`);
     }
     fetchNote(id).then((n) => {
@@ -44,6 +43,12 @@ function NotePage() {
       else if (!local) setMissing(true);
     });
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After adding, bring the new notes into view.
+  useEffect(() => {
+    if (!fresh) return;
+    document.querySelector(".paper > :last-child")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [fresh]);
 
   function update(next: Note) {
     setNote(next);
@@ -58,23 +63,15 @@ function NotePage() {
           <p>It may have been deleted on another device.</p>
         </section>
         <Link href="/" className="btn btn-ink">
-          Back to your pages
+          Back to your notebooks
         </Link>
       </main>
     );
   if (!note) return null;
 
-  const draft = {
-    title: note.title,
-    emoji: note.emoji,
-    notebook: note.notebook || "",
-    blocks: note.blocks,
-    gaps: note.gaps,
-    questions: note.questions,
-  };
   const book = notebookOf(note);
   const allBooks = [...new Set([...notebookNames(cachedNotes()), ...(book !== LOOSE ? [book] : [])])].sort();
-  const dueNow = isDue(note);
+  const parts = note.transcripts.length;
 
   return (
     <main className={`note-page theme-${note.theme}`}>
@@ -88,9 +85,8 @@ function NotePage() {
           <b>
             {note.emoji} {note.title}
           </b>
-          <span className={dueNow ? "due" : ""}>
-            {dueNow ? "Ready to recite" : dueText(note).replace(/^recite/, "Recite")}
-            {note.lastRecite ? `, last ${note.lastRecite.score}%` : ""}
+          <span>
+            {book}, edited {whenText(note.updatedAt)}
           </span>
         </div>
         <button className="icon-btn" onClick={() => setMenu((m) => !m)} aria-label="Page options" aria-expanded={menu}>
@@ -155,179 +151,42 @@ function NotePage() {
 
       <NoteView note={note} />
 
-      {note.gaps.length > 0 && (
-        <section className="sticky">
-          <h3>You might&apos;ve missed</h3>
-          <ul>
-            {note.gaps.map((g, i) => (
-              <li key={i}>{g}</li>
-            ))}
-          </ul>
-          <button className="link" onClick={() => setSheet("add")}>
-            Explain these now
-          </button>
-        </section>
-      )}
-
-      {note.questions.length > 0 && (
-        <section>
-          <div className="block-head">
-            <h3>Quick quiz</h3>
-            <p>Answer in your head, then tap to check.</p>
-          </div>
-          <div className="flashcards">
-            {note.questions.map((qa, i) => {
-              const open = flipped.has(i);
-              return (
-                <button
-                  key={i}
-                  className={`flash ${open ? "flipped" : ""}`}
-                  aria-pressed={open}
-                  onClick={() =>
-                    setFlipped((s) => {
-                      const n = new Set(s);
-                      if (n.has(i)) n.delete(i);
-                      else n.add(i);
-                      return n;
-                    })
-                  }
-                >
-                  {open ? qa.a : qa.q}
-                  <small>
-                    {i + 1} of {note.questions.length}
-                    {open ? ", tap to hide" : ""}
-                  </small>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       <details className="said">
-        <summary>What you said ({note.transcripts.length} {note.transcripts.length === 1 ? "recording" : "recordings"})</summary>
+        <summary>
+          What you read ({parts} {parts === 1 ? "recording" : "recordings"})
+        </summary>
         {note.transcripts.map((t, i) => (
           <p key={i}>&ldquo;{t}&rdquo;</p>
         ))}
       </details>
 
       <div className="toolbar">
-        <button className="btn btn-ghost" onClick={() => setSheet("add")}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Add more
-        </button>
-        <button className="btn btn-ink" onClick={() => setSheet("recite")}>
+        <button className="btn btn-ink keep" onClick={() => setAdding(true)}>
           <span className="rec-dot" />
-          Recite
+          Keep reading
         </button>
       </div>
 
-      {sheet && (
+      {adding && (
         <YapSheet
-          mode={sheet}
+          mode="add"
           topic={note.title}
-          onClose={() => setSheet(null)}
+          onClose={() => setAdding(false)}
           onTranscript={async (text) => {
-            if (sheet === "add") {
-              const next = await makeNote(text, draft);
-              update({ ...note, ...next, updatedAt: Date.now(), transcripts: [...note.transcripts, text] });
-              setFlipped(new Set());
-            } else {
-              const r = await grade(draft, text);
-              update({ ...note, lastRecite: { ...r, at: Date.now() } });
-              setResult(r);
-            }
-            setSheet(null);
-          }}
-        />
-      )}
-
-      {result && (
-        <ReciteResultView
-          r={result}
-          note={note}
-          onClose={() => setResult(null)}
-          onAgain={() => {
-            setResult(null);
-            setSheet("recite");
+            const next = await makeNote(text, {
+              title: note.title,
+              emoji: note.emoji,
+              notebook: note.notebook || "",
+              blocks: note.blocks,
+              gaps: [],
+              questions: [],
+            });
+            update({ ...note, blocks: next.blocks, updatedAt: Date.now(), transcripts: [...note.transcripts, text] });
+            setFresh((f) => f + 1);
+            setAdding(false);
           }}
         />
       )}
     </main>
-  );
-}
-
-function verdict(score: number) {
-  if (score >= 90) return "You ate that.";
-  if (score >= 75) return "So close.";
-  if (score >= 50) return "Getting there.";
-  return "Good first go.";
-}
-
-function ReciteResultView({ r, note, onClose, onAgain }: { r: ReciteResult; note: Note; onClose: () => void; onAgain: () => void }) {
-  const next = dueText({ ...note, lastRecite: { ...r, at: Date.now() } }).replace(/^recite /, "");
-  return (
-    <div className="result" role="dialog" aria-modal="true" aria-label="Your recital, marked">
-      <div className="result-body">
-        <div className="result-top">
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </div>
-        <article className={`marked theme-${note.theme}`}>
-          <span className="tape" />
-          <span className="grade">{r.score}%</span>
-          <h2>{verdict(r.score)}</h2>
-          <p>
-            {note.title}, recited {whenText(Date.now())}
-          </p>
-
-          {r.nailed.length > 0 && (
-            <div className="r-group good">
-              <h4>You remembered</h4>
-              {r.nailed.map((x, i) => (
-                <p key={i}>✓ {x}</p>
-              ))}
-            </div>
-          )}
-          {r.missed.length > 0 && (
-            <div className="r-group miss">
-              <h4>You left out</h4>
-              {r.missed.map((x, i) => (
-                <p key={i}>
-                  <mark>{x}</mark>
-                </p>
-              ))}
-            </div>
-          )}
-          {r.wrong.length > 0 && (
-            <div className="r-group wrong">
-              <h4>You mixed up</h4>
-              {r.wrong.map((x, i) => (
-                <p key={i}>
-                  <s>{x.said}</s> <span>{x.correct}</span>
-                </p>
-              ))}
-            </div>
-          )}
-          {r.tip && <p className="tip">{r.tip}</p>}
-        </article>
-        <p className="next-due">
-          Next recital <b>{next}</b>. Better recall means a longer gap.
-        </p>
-        <div className="row">
-          <button className="btn btn-ghost" onClick={onClose}>
-            Review the page
-          </button>
-          <button className="btn btn-ink" onClick={onAgain}>
-            Try again
-          </button>
-        </div>
-      </div>
-    </div>
   );
 }
