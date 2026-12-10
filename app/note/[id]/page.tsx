@@ -51,9 +51,11 @@ function NotePage() {
 
   if (missing)
     return (
-      <main className="home">
-        <h1 className="greeting">page not found</h1>
-        <p className="subline">It may have been deleted on another device.</p>
+      <main className="app">
+        <section className="hero">
+          <h1>Page not found.</h1>
+          <p>It may have been deleted on another device.</p>
+        </section>
         <Link href="/" className="btn btn-ink">
           Back to your pages
         </Link>
@@ -72,10 +74,15 @@ function NotePage() {
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </Link>
-        <p className="note-status">
-          {dueNow ? <b>ready to recite</b> : dueText(note)}
-          {note.lastRecite ? `, last time ${note.lastRecite.score}%` : ""}
-        </p>
+        <div className="note-bar-title">
+          <b>
+            {note.emoji} {note.title}
+          </b>
+          <span className={dueNow ? "due" : ""}>
+            {dueNow ? "Ready to recite" : dueText(note).replace(/^recite/, "Recite")}
+            {note.lastRecite ? `, last ${note.lastRecite.score}%` : ""}
+          </span>
+        </div>
         <button className="icon-btn" onClick={() => setMenu((m) => !m)} aria-label="Page options" aria-expanded={menu}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <circle cx="5" cy="12" r="2" />
@@ -119,22 +126,24 @@ function NotePage() {
 
       {note.gaps.length > 0 && (
         <section className="sticky">
-          <h3>you might&apos;ve missed</h3>
+          <h3>You might&apos;ve missed</h3>
           <ul>
             {note.gaps.map((g, i) => (
               <li key={i}>{g}</li>
             ))}
           </ul>
-          <button className="btn-text" onClick={() => setSheet("add")}>
-            Explain these
+          <button className="link" onClick={() => setSheet("add")}>
+            Explain these now
           </button>
         </section>
       )}
 
       {note.questions.length > 0 && (
-        <section className="quiz">
-          <h3>quick quiz</h3>
-          <p className="quiz-hint">Answer in your head, then tap to check.</p>
+        <section>
+          <div className="block-head">
+            <h3>Quick quiz</h3>
+            <p>Answer in your head, then tap to check.</p>
+          </div>
           <div className="flashcards">
             {note.questions.map((qa, i) => {
               const open = flipped.has(i);
@@ -165,18 +174,22 @@ function NotePage() {
       )}
 
       <details className="said">
-        <summary>What you said ({note.transcripts.length})</summary>
+        <summary>What you said ({note.transcripts.length} {note.transcripts.length === 1 ? "recording" : "recordings"})</summary>
         {note.transcripts.map((t, i) => (
           <p key={i}>&ldquo;{t}&rdquo;</p>
         ))}
       </details>
 
-      <div className="note-actions">
-        <button className="btn btn-paper" onClick={() => setSheet("add")}>
+      <div className="toolbar">
+        <button className="btn btn-ghost" onClick={() => setSheet("add")}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
           Add more
         </button>
         <button className="btn btn-ink" onClick={() => setSheet("recite")}>
-          Recite it
+          <span className="rec-dot" />
+          Recite
         </button>
       </div>
 
@@ -216,25 +229,31 @@ function NotePage() {
 }
 
 function verdict(score: number) {
-  if (score >= 90) return "you ate that";
-  if (score >= 75) return "so close";
-  if (score >= 50) return "getting there";
-  return "good first go";
+  if (score >= 90) return "You ate that.";
+  if (score >= 75) return "So close.";
+  if (score >= 50) return "Getting there.";
+  return "Good first go.";
 }
 
 function ReciteResultView({ r, note, onClose, onAgain }: { r: ReciteResult; note: Note; onClose: () => void; onAgain: () => void }) {
+  const next = dueText({ ...note, lastRecite: { ...r, at: Date.now() } }).replace(/^recite /, "");
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label="Your recital, marked">
-      <div className="sheet-top">
-        <button className="btn-text" onClick={onClose}>
-          Close
-        </button>
-      </div>
-      <div className="sheet-body">
-        <article className={`marked grid-paper theme-${note.theme}`}>
+    <div className="result" role="dialog" aria-modal="true" aria-label="Your recital, marked">
+      <div className="result-body">
+        <div className="result-top">
+          <button className="icon-btn" onClick={onClose} aria-label="Close">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <article className={`marked theme-${note.theme}`}>
+          <span className="tape" />
           <span className="grade">{r.score}%</span>
           <h2>{verdict(r.score)}</h2>
-          <p>{note.title}, recited {whenText(Date.now())}</p>
+          <p>
+            {note.title}, recited {whenText(Date.now())}
+          </p>
 
           {r.nailed.length > 0 && (
             <div className="r-group good">
@@ -266,9 +285,11 @@ function ReciteResultView({ r, note, onClose, onAgain }: { r: ReciteResult; note
           )}
           {r.tip && <p className="tip">{r.tip}</p>}
         </article>
-        <p className="next-due">Next recital: {dueText({ ...note, lastRecite: { ...r, at: Date.now() } }).replace("recite ", "")}.</p>
+        <p className="next-due">
+          Next recital <b>{next}</b>. Better recall means a longer gap.
+        </p>
         <div className="row">
-          <button className="btn btn-paper" onClick={onClose}>
+          <button className="btn btn-ghost" onClick={onClose}>
             Review the page
           </button>
           <button className="btn btn-ink" onClick={onAgain}>

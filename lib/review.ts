@@ -38,3 +38,34 @@ export function dueText(note: Note, now = Date.now()) {
   if (d === 1) return "recite tomorrow";
   return `recite in ${d} days`;
 }
+
+// Days you studied (made, added to or recited a page), for the week strip.
+const dayKey = (t: number) => new Date(t).toDateString();
+
+export function activeDays(notes: Note[]) {
+  const days = new Set<string>();
+  for (const n of notes) {
+    days.add(dayKey(n.createdAt));
+    days.add(dayKey(n.updatedAt));
+    if (n.lastRecite) days.add(dayKey(n.lastRecite.at));
+  }
+  return days;
+}
+
+export function streak(days: Set<string>, now = Date.now()) {
+  let count = 0;
+  let t = now;
+  if (!days.has(dayKey(t))) t -= DAY; // today doesn't break the streak until it's over
+  while (days.has(dayKey(t))) {
+    count++;
+    t -= DAY;
+  }
+  return count;
+}
+
+// Monday to Sunday of this week.
+export function thisWeek(now = Date.now()) {
+  const d = new Date(now);
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
+}

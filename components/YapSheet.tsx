@@ -8,32 +8,32 @@ type Mode = "new" | "add" | "recite";
 // Nudges that rotate while you talk, so the explanation covers what matters.
 const PROMPTS: Record<Mode, string[]> = {
   new: [
-    "start with <b>what it is</b>",
-    "now say <b>why it matters</b>",
-    "give an <b>example</b>",
-    "how is it <b>different</b> from something similar?",
-    "what's the bit people <b>get wrong</b>?",
-    "sum it up in <b>one line</b>",
+    "Start with <b>what it is</b>",
+    "Now say <b>why it matters</b>",
+    "Give an <b>example</b>",
+    "How is it <b>different</b> from something similar?",
+    "What's the bit people <b>get wrong</b>?",
+    "Sum it up in <b>one line</b>",
   ],
   add: [
-    "what's the <b>new bit</b>?",
-    "anything you'd <b>correct</b>?",
-    "give an <b>example</b>",
-    "how does it <b>connect</b> to what's there?",
+    "What's the <b>new bit</b>?",
+    "Anything you'd <b>correct</b>?",
+    "Give an <b>example</b>",
+    "How does it <b>connect</b> to what's there?",
   ],
   recite: [
-    "start with the <b>big idea</b>",
-    "walk through the <b>steps</b>",
-    "say the <b>key terms</b> and what they mean",
-    "any <b>comparisons</b>?",
-    "not sure? <b>guess</b>, it still helps",
+    "Start with the <b>big idea</b>",
+    "Walk through the <b>steps</b>",
+    "Say the <b>key terms</b> and what they mean",
+    "Any <b>comparisons</b>?",
+    "Not sure? <b>guess</b>, it still helps",
   ],
 };
 
 const BUSY: Record<Mode, string> = {
-  new: "writing up your page",
-  add: "adding it to your page",
-  recite: "marking your recital",
+  new: "Writing up your page",
+  add: "Adding it to your page",
+  recite: "Marking your recital",
 };
 
 const BARS = 32;
@@ -101,7 +101,7 @@ export default function YapSheet({
     const blob = await rec.stop();
     setBars(Array(BARS).fill(0));
     if (!blob) return finish("");
-    setBusy("listening back");
+    setBusy("Listening back");
     try {
       await finish(await transcribe(blob, hint));
     } catch (e) {
@@ -112,58 +112,59 @@ export default function YapSheet({
 
   const title =
     mode === "new" ? (
-      "teach it back"
+      "Teach it back."
     ) : mode === "add" ? (
       <>
-        add to <span className="sheet-topic">{topic}</span>
+        Add to <span className="topic">{topic}</span>
       </>
     ) : (
       <>
-        recite <span className="sheet-topic">{topic}</span>
+        Recite <span className="topic">{topic}</span>
       </>
     );
 
   const sub =
     mode === "new"
-      ? "Explain what you just learned like you're teaching a friend. Messy is fine, the notes come out tidy."
+      ? "Explain what you just learned like you're teaching a friend. Messy is fine. The page comes out tidy."
       : mode === "add"
         ? "Say the next part, or correct something. It slots into the right place on your page."
-        : "No peeking. Say everything you remember, and you'll see what you missed.";
+        : "No peeking. Say everything you remember and see what you missed.";
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label="Record">
-      <div className="sheet-top">
-        <button className="btn-text" onClick={onClose} disabled={!!busy || rec.recording}>
+    <div className="booth" role="dialog" aria-modal="true" aria-label="Record">
+      <div className="booth-top">
+        <button onClick={onClose} disabled={!!busy || rec.recording}>
           Cancel
         </button>
-        {!busy && !rec.recording && !typing && (
-          <button className="btn-text" onClick={() => setTyping(true)}>
-            Type instead
-          </button>
-        )}
+        {!busy && !rec.recording && !typing && <button onClick={() => setTyping(true)}>Type instead</button>}
       </div>
 
-      <div className="sheet-body">
-        <h2 className="sheet-title">{title}</h2>
-        <p className="sheet-hint">{sub}</p>
+      <div className="booth-body">
+        <h2>{title}</h2>
+        <p className="booth-sub">{sub}</p>
 
         {busy ? (
           <div className="busy" aria-live="polite">
-            <svg className="scribble" viewBox="0 0 140 46" fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M4 30c10-18 18-18 20 0s10 18 18-2 14-20 18 0 12 16 18-4 12-16 16 2 10 14 16-2 10-14 14 2 8 8 12 2" />
-            </svg>
-            <p style={{ margin: 0 }}>{busy}…</p>
+            <div className="loader" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <p>{busy}…</p>
+            <small>Usually takes 10 to 20 seconds.</small>
           </div>
         ) : typing ? (
           <div className="typed">
             <textarea
               autoFocus
               aria-label="Type your explanation"
-              placeholder="type it like you'd say it…"
+              placeholder="Type it the way you'd say it…"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
             />
-            <button className="btn btn-ink" onClick={() => finish(typed)} disabled={!typed.trim()}>
+            <button className="btn" onClick={() => finish(typed)} disabled={!typed.trim()}>
               {mode === "recite" ? "Mark my recital" : "Make my page"}
             </button>
           </div>
@@ -171,22 +172,16 @@ export default function YapSheet({
           <>
             {mode === "new" && !rec.recording && (
               <div>
-                <label className="topic-label" htmlFor="topic">
-                  Topic <span style={{ color: "var(--pencil)", fontWeight: 500 }}>(optional, helps with tricky words)</span>
+                <label htmlFor="topic">
+                  Topic <span>(optional, helps with tricky words)</span>
                 </label>
-                <input
-                  id="topic"
-                  className="topic-input"
-                  placeholder="e.g. actin polymerisation"
-                  value={hint}
-                  onChange={(e) => setHint(e.target.value)}
-                />
+                <input id="topic" placeholder="e.g. actin polymerisation" value={hint} onChange={(e) => setHint(e.target.value)} />
               </div>
             )}
             <div className="stage">
               <div className={`wave ${rec.recording ? "" : "idle"}`} aria-hidden="true">
                 {bars.map((v, i) => (
-                  <span key={i} style={{ height: `${6 + v * 64}px` }} />
+                  <span key={i} style={{ height: `${6 + v * 68}px` }} />
                 ))}
               </div>
               <p className="timer">{rec.recording ? mmss(rec.seconds) : ""}</p>
@@ -201,7 +196,7 @@ export default function YapSheet({
                 key={rec.recording ? promptIdx : "idle"}
                 className="prompt"
                 dangerouslySetInnerHTML={{
-                  __html: rec.recording ? PROMPTS[mode][promptIdx] : "tap the red button and <b>start talking</b>",
+                  __html: rec.recording ? PROMPTS[mode][promptIdx] : "Tap to start, <b>tap again</b> when you're done",
                 }}
               />
             </div>

@@ -1,0 +1,206 @@
+/* The handwritten note itself: themes + paper. Kept separate from the app chrome. */
+/* ---------- note themes (also used for each page's tape) ---------- */
+.theme-blush {
+  --accent: #cc6e86;
+  --accent-ink: #b45b71;
+  --hl: #f7d3dc;
+  --tape: rgba(244, 170, 190, 0.75);
+  --grid: rgba(222, 170, 182, 0.2);
+  --note-font: "Gaegu", cursive;
+  --head-font: "Gaegu", cursive;
+  --chip: #f4c4cf;
+}
+.theme-sky {
+  --accent: #2e6a9b;
+  --accent-ink: #3b84bf;
+  --hl: #d3e6f6;
+  --tape: rgba(150, 196, 234, 0.75);
+  --grid: rgba(120, 165, 205, 0.22);
+  --note-font: "Patrick Hand", cursive;
+  --head-font: "Patrick Hand SC", "Patrick Hand", cursive;
+  --chip: #bcd8ef;
+}
+.theme-sage {
+  --accent: #4f7d5b;
+  --accent-ink: #6a9875;
+  --hl: #d8ead6;
+  --tape: rgba(160, 204, 160, 0.75);
+  --grid: rgba(130, 170, 135, 0.22);
+  --note-font: "Gaegu", cursive;
+  --head-font: "Gaegu", cursive;
+  --chip: #c4dfc3;
+}
+.theme-lilac {
+  --accent: #7360a8;
+  --accent-ink: #8d78c0;
+  --hl: #e4dcf6;
+  --tape: rgba(190, 172, 236, 0.75);
+  --grid: rgba(150, 130, 200, 0.2);
+  --note-font: "Patrick Hand", cursive;
+  --head-font: "Patrick Hand SC", "Patrick Hand", cursive;
+  --chip: #d5caf0;
+}
+
+/* ---------- the paper ---------- */
+.paper {
+  position: relative;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border-radius: 3px;
+  box-shadow: var(--lift);
+  padding: 26px 20px 32px;
+  font-family: var(--note-font);
+  font-size: 20px;
+  line-height: 1.35;
+  color: #333;
+  overflow-wrap: anywhere;
+}
+.paper > .tape {
+  top: -11px;
+  left: 50%;
+  margin-left: -37px;
+  transform: rotate(-2deg);
+}
+.paper.theme-sky,
+.paper.theme-lilac {
+  font-size: 19px;
+}
+.paper.theme-blush,
+.paper.theme-sage {
+  font-size: 21px;
+  letter-spacing: -0.06em;
+  word-spacing: 0.05em;
+}
+.n-title {
+  font-family: var(--head-font);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+  text-align: center;
+  margin: 4px 0 14px;
+  color: var(--accent);
+}
+.paper.theme-sky .n-title,
+.paper.theme-lilac .n-title {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.n-section {
+  margin: 22px 0 8px;
+  font-family: var(--head-font);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--accent);
+}
+.n-section span {
+  background: var(--hl);
+  border-radius: 999px;
+  padding: 2px 14px 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.n-num {
+  font-style: normal;
+  display: none;
+}
+.paper.theme-sky .n-num,
+.paper.theme-lilac .n-num {
+  display: inline;
+}
+.n-subsection {
+  margin: 14px 0 4px 10px;
+  font-family: var(--note-font);
+  font-weight: 700;
+  font-size: 1.05em;
+  color: var(--accent-ink);
+}
+.n-bullet {
+  display: flex;
+  gap: 8px;
+  margin: 3px 0 3px 10px;
+}
+.n-mark {
+  flex: none;
+  width: 14px;
+  text-align: center;
+}
+.n-arrow .n-mark,
+.n-sub .n-mark {
+  color: var(--accent-ink);
+}
+.n-sub {
+  margin-left: 30px;
+}
+.n-star .n-mark {
+  color: var(--accent);
+  margin-left: -12px;
+  width: 26px;
+}
+.n-star {
+  font-weight: 700;
+}
+.hl {
+  background: linear-gradient(transparent 55%, var(--hl) 55%);
+  color: inherit;
+  padding: 0 2px;
+}
+.n-term {
+  color: var(--accent);
+}
+.n-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 18px;
+  margin: 10px 0 10px 10px;
+}
+.n-compare h4 {
+  margin: 0 0 4px;
+  font-family: var(--head-font);
+  font-size: 19px;
+  color: var(--accent-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.n-compare .n-bullet {
+  margin-left: 0;
+}
+.n-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+  margin: 10px 0 10px 10px;
+}
+.n-chev {
+  background: var(--chip);
+  color: #3a3335;
+  padding: 5px 22px 5px 18px;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%);
+  font-size: 0.88em;
+  line-height: 1.2;
+}
+.n-chev:first-child {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  border-radius: 8px 0 0 8px;
+  padding-left: 14px;
+}
+.n-formula {
+  text-align: center;
+  margin: 6px 0 10px;
+}
+.n-formula sub {
+  font-size: 0.65em;
+}
+.n-formula small {
+  display: block;
+  color: var(--pencil);
+  font-size: 0.8em;
+}
+.paper > .grade {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+}
+

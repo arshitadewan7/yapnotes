@@ -1,6 +1,8 @@
 "use client";
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import NoteView from "@/components/NoteView";
+import { SAMPLE } from "@/lib/sample";
 import { supabase } from "@/lib/supabase";
 
 const SessionCtx = createContext<Session | null>(null);
@@ -57,31 +59,35 @@ function SignIn() {
   }
 
   return (
-    <main className="home signin">
-      <div className="signin-sheet grid-paper">
-        <span className="tape" />
-        <span className="tape second" />
-        <h1>
-          yapnotes<i>.</i>
-        </h1>
-        <ul className="signin-lines">
-          <li>
-            <span>1</span>explain it out loud
-          </li>
-          <li>
-            <span>2</span>get pages that look handwritten
-          </li>
-          <li>
-            <span>3</span>recite until it sticks
-          </li>
-        </ul>
-        <button className="btn google" onClick={google} disabled={busy}>
-          <GoogleLogo />
-          {busy ? "Opening Google…" : "Continue with Google"}
-        </button>
-        {err && <p className="error">{err}</p>}
+    <main className="landing">
+      <p className="wordmark">
+        <span className="mark">
+          <i />
+        </span>
+        yapnotes
+      </p>
+      <h1>
+        Say it out loud.
+        <span>Remember it for real.</span>
+      </h1>
+      <p className="landing-sub">
+        Explain what you learned in your own words. Get a page that looks handwritten, then recite it until it sticks.
+      </p>
+      <div className="shot" aria-hidden="true">
+        <div className="shot-page">
+          <NoteView note={{ ...SAMPLE, theme: "blush", lastRecite: { score: 86, nailed: [], missed: [], wrong: [], tip: "", at: 0 } }} />
+        </div>
+        <div className="shot-sticky">
+          <b>You might&apos;ve missed</b>
+          why is nucleation the slow step?
+        </div>
       </div>
-      <p className="signin-note">Your notes are saved to your account, so they&apos;re safe and on every device.</p>
+      <button className="btn btn-ghost google" onClick={google} disabled={busy}>
+        <GoogleLogo />
+        {busy ? "Opening Google…" : "Continue with Google"}
+      </button>
+      {err && <p className="error">{err}</p>}
+      <p className="fine">Your pages are saved to your account and backed up, so they&apos;re on every device you sign in on.</p>
     </main>
   );
 }
