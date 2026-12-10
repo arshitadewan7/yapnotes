@@ -1,6 +1,6 @@
 /* =========================================================
    yapnotes app chrome.
-   Two voices: Syne (display) + Space Grotesk (text) for the product, handwriting
+   Two voices: typewriter (Special Elite + Courier Prime) for the product, handwriting
    only for your notes (see note.css) and the red-pen grades.
    ========================================================= */
 :root {
@@ -14,8 +14,8 @@
   --pink: #f7a8bd;
   --pink-soft: #fde4eb;
   --booth: #14162a;
-  --display: "Syne", "Space Grotesk", system-ui, sans-serif;
-  --ui: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --display: "Special Elite", "Courier Prime", "Courier New", monospace;
+  --ui: "Courier Prime", "Courier New", monospace;
   --hand: "Gaegu", "Patrick Hand", cursive;
   --paper-shadow: 0 1px 1px rgba(27, 30, 46, 0.04), 0 10px 24px -14px rgba(27, 30, 46, 0.28);
   --float: 0 18px 40px -18px rgba(27, 30, 46, 0.45);
@@ -1441,7 +1441,7 @@ h3 {
   line-height: 1.5;
 }
 
-/* ---------- display type: Syne, lowercase, a little attitude ---------- */
+/* ---------- display type: typewriter ---------- */
 .wordmark,
 .hero h1,
 .upnext h2,
@@ -1457,32 +1457,71 @@ h3 {
 .streak b,
 .yap b {
   font-family: var(--display);
-  font-weight: 800;
-  text-transform: lowercase;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
 }
 .hero h1 {
-  font-size: clamp(34px, 9.5vw, 44px);
-  line-height: 1.02;
+  font-size: clamp(32px, 9vw, 42px);
+  line-height: 1.08;
 }
 .landing > h1 {
-  font-size: clamp(40px, 11.5vw, 56px);
-  line-height: 1;
-}
-.booth h2 {
-  font-size: 34px;
+  font-size: clamp(36px, 10.5vw, 52px);
   line-height: 1.05;
 }
+.landing > h1 span {
+  color: var(--muted);
+}
+.booth h2 {
+  font-size: 32px;
+  line-height: 1.1;
+}
 .marked h2 {
-  font-size: 27px;
+  font-size: 26px;
+}
+.upnext h2 {
+  font-size: 26px;
 }
 .note-bar-title b {
-  font-weight: 700;
-  font-size: 15px;
+  font-size: 16px;
 }
 .yap b {
-  font-size: 20px;
+  font-size: 21px;
+}
+.prompt {
+  font-family: var(--ui);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 .btn {
   letter-spacing: 0;
+  font-weight: 700;
+}
+/* Courier runs small and wide: nudge text sizes so it reads comfortably */
+.hero p,
+.landing-sub {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.upnext-meta,
+.booth-sub,
+.tip,
+.next-due,
+.said {
+  line-height: 1.55;
+}
+/* bold typewriter is heavy at small sizes: keep small labels regular */
+.pill,
+.hero-date,
+.section-head span,
+.streak span,
+.day,
+.item-info b,
+.timer,
+.flash small,
+.me small {
+  font-weight: 400;
+}
+.item-info b {
+  font-size: 15.5px;
 }

@@ -9,11 +9,11 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
+    "@fontsource/courier-prime": "^5.3.1",
     "@fontsource/gaegu": "^5.3.1",
     "@fontsource/patrick-hand": "^5.3.1",
     "@fontsource/patrick-hand-sc": "^5.3.1",
-    "@fontsource/space-grotesk": "^5.3.1",
-    "@fontsource/syne": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "next": "^16.5.1",
     "openai": "^7.71.0",
