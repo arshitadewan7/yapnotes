@@ -37,6 +37,7 @@ const BUSY: Record<Mode, string> = {
 };
 
 const BARS = 32;
+const SAVED_KEY = "yapnotes.unsent";
 
 function mmss(s: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -76,19 +77,59 @@ export default function YapSheet({
     return () => clearInterval(t);
   }, [rec.recording, mode]);
 
+  // What's been captured so far, kept so a failure never loses your yap.
+  const [pendingAudio, setPendingAudio] = useState<Blob | null>(null);
+  const [pendingText, setPendingText] = useState(() => {
+    try {
+      return sessionStorage.getItem(SAVED_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
+
+  function keepText(text: string) {
+    setPendingText(text);
+    try {
+      if (text) sessionStorage.setItem(SAVED_KEY, text);
+      else sessionStorage.removeItem(SAVED_KEY);
+    } catch {}
+  }
+
   async function finish(text: string) {
     if (!text.trim()) {
       setError("Nothing came through. Try again a little closer to the mic.");
       setBusy(null);
       return;
     }
+    keepText(text);
+    setPendingAudio(null);
     setBusy(BUSY[mode]);
     try {
       await onTranscript(text);
+      keepText("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setError(e instanceof Error ? e.message : "Something went wrong. Tap Try again.");
       setBusy(null);
     }
+  }
+
+  async function sendAudio(blob: Blob) {
+    setError("");
+    keepText(""); // a new recording replaces any older unsent text
+    setPendingAudio(blob);
+    setBusy("Listening back");
+    try {
+      await finish(await transcribe(blob, hint));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't turn that into text. Tap Try again.");
+      setBusy(null);
+    }
+  }
+
+  function retry() {
+    setError("");
+    if (pendingText) finish(pendingText);
+    else if (pendingAudio) sendAudio(pendingAudio);
   }
 
   async function toggle() {
@@ -101,13 +142,7 @@ export default function YapSheet({
     const blob = await rec.stop();
     setBars(Array(BARS).fill(0));
     if (!blob) return finish("");
-    setBusy("Listening back");
-    try {
-      await finish(await transcribe(blob, hint));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't turn that into text. Try again.");
-      setBusy(null);
-    }
+    await sendAudio(blob);
   }
 
   const title =
@@ -204,6 +239,19 @@ export default function YapSheet({
         )}
 
         {(error || rec.error) && <p className="error">{error || rec.error}</p>}
+        {error && !busy && (pendingText || pendingAudio) && (
+          <div className="retry">
+            <button className="btn btn-ink" onClick={retry}>
+              Try again
+            </button>
+            {pendingText && (
+              <details>
+                <summary>See what you said</summary>
+                <p>{pendingText}</p>
+              </details>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

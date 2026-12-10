@@ -1625,3 +1625,23 @@ h3 {
   font-size: 15px;
   color: var(--ink);
 }
+
+/* retry after a failed yap */
+.retry {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+.retry details {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.retry summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.retry p {
+  line-height: 1.5;
+  max-height: 160px;
+  overflow-y: auto;
+}

@@ -15,6 +15,12 @@ export async function POST(req: Request) {
     if (!(audio instanceof File) || audio.size === 0) {
       return NextResponse.json({ error: "No audio received" }, { status: 400 });
     }
+    if (audio.size > 4_300_000) {
+      return NextResponse.json(
+        { error: "That recording is too long to upload in one go. Try splitting it into shorter yaps." },
+        { status: 413 },
+      );
+    }
     const openai = new OpenAI();
     const result = await openai.audio.transcriptions.create({
       file: audio,

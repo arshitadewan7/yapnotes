@@ -4,12 +4,25 @@ import type { NoteDraft, ReciteResult } from "./types";
 
 async function call<T>(path: string, init: RequestInit): Promise<T> {
   const { data: auth } = await supabase().auth.getSession();
-  const res = await fetch(path, {
-    ...init,
-    headers: { ...(init.headers || {}), authorization: `Bearer ${auth.session?.access_token || ""}` },
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      signal: AbortSignal.timeout(170_000),
+      headers: { ...(init.headers || {}), authorization: `Bearer ${auth.session?.access_token || ""}` },
+    });
+  } catch (e) {
+    // Safari says "Load failed", Chrome "Failed to fetch": the connection dropped.
+    if (e instanceof DOMException && e.name === "TimeoutError") {
+      throw new Error("That took too long. Your recording is saved here, so tap Try again.");
+    }
+    throw new Error(
+      "Lost the connection to yapnotes. Keep the app open while it works (switching apps can cut it off), then tap Try again.",
+    );
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (res.status === 413) throw new Error("That recording is too long to upload in one go. Try splitting it into shorter yaps.");
+  if (!res.ok) throw new Error(data.error || `Something went wrong on the server (${res.status}). Tap Try again.`);
   return data as T;
 }
 
