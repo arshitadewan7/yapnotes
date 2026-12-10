@@ -23,112 +23,146 @@ Accuracy:
 - gaps: 1 to 5 short, specific things they missed, got wrong, or should be able to explain next time. Phrase them as prompts ("why does ATP hydrolysis stabilise the filament?").
 - questions: 3 to 8 short recall questions with short answers, drawn from the note, for self-testing.`;
 
+// JSON schemas for the two kinds of answer. Every object is closed
+// (additionalProperties: false) so the model can't invent fields.
+const str = { type: "string" };
+const strList = { type: "array", items: str };
+const column = {
+  type: "object",
+  properties: { title: str, items: strList },
+  required: ["title", "items"],
+  additionalProperties: false,
+};
+
 const blockSchema = {
   type: "object",
   description:
-    "One block of the note. Fields used per type: section/subsection → title; bullet → text, kind; definition → term, meaning; compare → left, right; flow → steps; formula → text, caption.",
+    "One block of the note. Fields used per type: section/subsection: title. bullet: text, kind. definition: term, meaning. compare: left, right. flow: steps. formula: text, caption.",
   properties: {
     type: { type: "string", enum: ["section", "subsection", "bullet", "definition", "compare", "flow", "formula"] },
-    title: { type: "string" },
-    text: { type: "string" },
+    title: str,
+    text: str,
     kind: { type: "string", enum: ["dot", "arrow", "sub", "star"] },
-    term: { type: "string" },
-    meaning: { type: "string" },
-    left: {
-      type: "object",
-      properties: { title: { type: "string" }, items: { type: "array", items: { type: "string" } } },
-      required: ["title", "items"],
-    },
-    right: {
-      type: "object",
-      properties: { title: { type: "string" }, items: { type: "array", items: { type: "string" } } },
-      required: ["title", "items"],
-    },
-    steps: { type: "array", items: { type: "string" } },
-    caption: { type: "string" },
+    term: str,
+    meaning: str,
+    left: column,
+    right: column,
+    steps: strList,
+    caption: str,
   },
   required: ["type"],
-} as const;
-
-const noteTool = {
-  name: "save_note",
-  description: "Save the structured study note.",
-  input_schema: {
-    type: "object" as const,
-    properties: {
-      title: { type: "string", description: "Short topic title, 1 to 4 words" },
-      emoji: { type: "string", description: "One emoji that fits the topic" },
-      blocks: { type: "array", items: blockSchema },
-      gaps: { type: "array", items: { type: "string" } },
-      questions: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: { q: { type: "string" }, a: { type: "string" } },
-          required: ["q", "a"],
-        },
-      },
-    },
-    required: ["title", "emoji", "blocks", "gaps", "questions"],
-  },
+  additionalProperties: false,
 };
 
-const reciteTool = {
-  name: "grade_recital",
-  description: "Report how well the recital covered the note.",
-  input_schema: {
-    type: "object" as const,
-    properties: {
-      score: { type: "integer", description: "0 to 100, how much of the note's important content was recalled correctly" },
-      nailed: { type: "array", items: { type: "string" }, description: "Points they recalled well, short" },
-      missed: { type: "array", items: { type: "string" }, description: "Important points from the note they left out, short" },
-      wrong: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: { said: { type: "string" }, correct: { type: "string" } },
-          required: ["said", "correct"],
-        },
+const noteSchema = {
+  type: "object",
+  properties: {
+    title: { type: "string", description: "Short topic title, 1 to 4 words" },
+    emoji: { type: "string", description: "One emoji that fits the topic" },
+    blocks: { type: "array", items: blockSchema },
+    gaps: strList,
+    questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { q: str, a: str },
+        required: ["q", "a"],
+        additionalProperties: false,
       },
-      tip: { type: "string", description: "One short, encouraging, specific tip for the next attempt" },
     },
-    required: ["score", "nailed", "missed", "wrong", "tip"],
   },
+  required: ["title", "emoji", "blocks", "gaps", "questions"],
+  additionalProperties: false,
 };
 
-async function callTool<T>(system: string, user: string, tool: typeof noteTool | typeof reciteTool): Promise<T> {
-  const res = await anthropic().messages.create({
-    model: MODEL,
-    max_tokens: 8000,
-    system,
-    tools: [tool],
-    tool_choice: { type: "tool", name: tool.name },
-    messages: [{ role: "user", content: user }],
-  });
-  const block = res.content.find((b) => b.type === "tool_use");
-  if (!block || block.type !== "tool_use") throw new Error("The AI did not return a note");
-  return block.input as T;
+const reciteSchema = {
+  type: "object",
+  properties: {
+    score: { type: "integer", description: "0 to 100, how much of the note's important content was recalled correctly" },
+    nailed: { ...strList, description: "Points they recalled well, short" },
+    missed: { ...strList, description: "Important points from the note they left out, short" },
+    wrong: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { said: str, correct: str },
+        required: ["said", "correct"],
+        additionalProperties: false,
+      },
+    },
+    tip: { type: "string", description: "One short, encouraging, specific tip for the next attempt" },
+  },
+  required: ["score", "nailed", "missed", "wrong", "tip"],
+  additionalProperties: false,
+};
+
+function parseJSON<T>(text: string): T {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("The AI didn't send back a note. Try again.");
+  return JSON.parse(text.slice(start, end + 1)) as T;
+}
+
+function textOf(res: Anthropic.Message) {
+  return res.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("");
+}
+
+// Ask for JSON matching the schema. Uses structured outputs; if the model
+// doesn't support them, falls back to asking for plain JSON and parsing it.
+async function callJSON<T>(system: string, user: string, schema: object): Promise<T> {
+  try {
+    const res = await anthropic().messages.create({
+      model: MODEL,
+      max_tokens: 8000,
+      system,
+      messages: [{ role: "user", content: user }],
+      output_config: { format: { type: "json_schema", schema: schema as Record<string, unknown> } },
+    });
+    return parseJSON<T>(textOf(res));
+  } catch (err) {
+    if (!(err instanceof Anthropic.BadRequestError)) throw err;
+    const res = await anthropic().messages.create({
+      model: MODEL,
+      max_tokens: 8000,
+      system: `${system}\n\nReply with only a JSON object (no prose, no code fences) matching this JSON schema:\n${JSON.stringify(schema)}`,
+      messages: [{ role: "user", content: user }],
+    });
+    return parseJSON<T>(textOf(res));
+  }
+}
+
+// Tidy what comes back so the app never trips over a missing field.
+function cleanNote(n: NoteDraft): NoteDraft {
+  return {
+    title: n.title || "Untitled",
+    emoji: n.emoji || "📝",
+    blocks: Array.isArray(n.blocks) ? n.blocks : [],
+    gaps: Array.isArray(n.gaps) ? n.gaps : [],
+    questions: Array.isArray(n.questions) ? n.questions.filter((q) => q && q.q && q.a) : [],
+  };
 }
 
 export async function buildNote(transcript: string, existing?: NoteDraft): Promise<NoteDraft> {
-  if (existing) {
-    return callTool<NoteDraft>(
-      NOTE_STYLE,
-      `Here is my existing note as JSON:\n${JSON.stringify(existing)}\n\nI just explained more about this topic out loud. Merge what I said into the note: add new points in the right sections, fix anything I corrected, keep everything still valid. Update the gaps (drop ones I've now covered) and the questions.\n\nWhat I said:\n"""${transcript}"""`,
-      noteTool,
-    );
-  }
-  return callTool<NoteDraft>(
-    NOTE_STYLE,
-    `I just explained this topic out loud while learning it. Turn it into my study note.\n\nWhat I said:\n"""${transcript}"""`,
-    noteTool,
-  );
+  const user = existing
+    ? `Here is my existing note as JSON:\n${JSON.stringify(existing)}\n\nI just explained more about this topic out loud. Merge what I said into the note: add new points in the right sections, fix anything I corrected, keep everything still valid. Update the gaps (drop ones I've now covered) and the questions.\n\nWhat I said:\n"""${transcript}"""`
+    : `I just explained this topic out loud while learning it. Turn it into my study note.\n\nWhat I said:\n"""${transcript}"""`;
+  return cleanNote(await callJSON<NoteDraft>(NOTE_STYLE, user, noteSchema));
 }
 
 export async function gradeRecital(note: NoteDraft, transcript: string): Promise<ReciteResult> {
-  return callTool<ReciteResult>(
+  const r = await callJSON<ReciteResult>(
     `You are a kind but honest study partner. The learner is trying to memorise a note by reciting it from memory. Compare what they said with the note. Judge meaning, not exact wording. Keep every item short (a few words to one line). Reply in the language of the note.`,
     `The note (JSON):\n${JSON.stringify({ title: note.title, blocks: note.blocks })}\n\nMy recital from memory:\n"""${transcript}"""`,
-    reciteTool,
+    reciteSchema,
   );
+  return {
+    score: Math.max(0, Math.min(100, Math.round(Number(r.score) || 0))),
+    nailed: r.nailed || [],
+    missed: r.missed || [],
+    wrong: r.wrong || [],
+    tip: r.tip || "",
+  };
 }
