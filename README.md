@@ -41,7 +41,6 @@ Next.js 16 · Claude (`claude-sonnet-5-5`) for notes and grading · OpenAI `gpt-
 
 ## Ideas for later
 
-- spaced-repetition reminders ("time to recite Actin")
 - link a note to the YouTube video or ChatGPT chat you learned from
 - export a note as an image to share
 
